@@ -51,8 +51,8 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
       
       {/* Introductie Header */}
       <div className="bg-[var(--section-bg)] p-6 sm:p-7 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#dfb25a] uppercase tracking-wider mb-1.5">
-          <Percent className="w-4 h-4 text-[#dfb25a]" /> Hoofdstuk 2 • Stap 2
+        <div className="flex items-center gap-2 text-xs font-bold text-brand-accent uppercase tracking-wider mb-1.5">
+          <Percent className="w-4 h-4 text-brand-accent" /> Hoofdstuk 2 • Stap 2
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-[var(--text)] tracking-tight">
           De KOR-Wijzer (Kleineondernemersregeling)
@@ -67,7 +67,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
       {/* Interactieve KOR Simulator */}
       <div className="bg-gradient-to-br from-[var(--section-bg)] to-black/30 p-6 rounded-2xl border border-black/10 dark:border-white/10 space-y-6">
         <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--text)]">
-          <Calculator className="w-4 h-4 text-[#dfb25a]" />
+          <Calculator className="w-4 h-4 text-brand-accent" />
           <span>KOR Geschiktheidscheck: beantwoord 3 snelle vragen</span>
         </div>
 
@@ -84,7 +84,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
                 onClick={() => setCustomerType("b2c")}
                 className={`w-full p-2 rounded-lg text-xs font-bold flex items-center justify-between transition border ${
                   customerType === "b2c"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -99,7 +99,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
                 onClick={() => setCustomerType("b2b")}
                 className={`w-full p-2 rounded-lg text-xs font-bold flex items-center justify-between transition border ${
                   customerType === "b2b"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -114,7 +114,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
                 onClick={() => setCustomerType("mix")}
                 className={`w-full p-2 rounded-lg text-xs font-bold flex items-center justify-between transition border ${
                   customerType === "mix"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -135,7 +135,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
                 onClick={() => setExpectedRevenue("onder_20k")}
                 className={`w-full p-2 rounded-lg text-xs font-bold flex items-center justify-between transition border ${
                   expectedRevenue === "onder_20k"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -148,7 +148,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
                 onClick={() => setExpectedRevenue("boven_20k")}
                 className={`w-full p-2 rounded-lg text-xs font-bold flex items-center justify-between transition border ${
                   expectedRevenue === "boven_20k"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -169,7 +169,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
                 onClick={() => setMajorInvestments("weinig")}
                 className={`w-full p-2 rounded-lg text-xs font-bold flex items-center justify-between transition border ${
                   majorInvestments === "weinig"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -182,7 +182,7 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
                 onClick={() => setMajorInvestments("veel")}
                 className={`w-full p-2 rounded-lg text-xs font-bold flex items-center justify-between transition border ${
                   majorInvestments === "veel"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -250,13 +250,13 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
             onClick={() => onSelectChoice("ja")}
             className={`p-4 rounded-xl text-left border transition ${
               korChoice === "ja"
-                ? "bg-[#dfb25a]/20 border-[#dfb25a] text-[#dfb25a] font-bold shadow-md"
+                ? "bg-brand-soft border-[var(--brand-primary-start)] text-brand-accent font-bold shadow-md"
                 : "bg-[var(--section-bg)] border-black/10 dark:border-white/10 hover:border-white/20"
             }`}
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-extrabold text-sm">Ja, ik doe mee aan de KOR</span>
-              {korChoice === "ja" && <CheckCircle2 className="w-4 h-4 text-[#dfb25a]" />}
+              {korChoice === "ja" && <CheckCircle2 className="w-4 h-4 text-brand-accent" />}
             </div>
             <div className="text-[11px] opacity-75 font-normal">
               Geen btw op facturen, geen kwartaalaangifte, omzet &lt; €20k.
@@ -268,13 +268,13 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
             onClick={() => onSelectChoice("nee")}
             className={`p-4 rounded-xl text-left border transition ${
               korChoice === "nee"
-                ? "bg-[#dfb25a]/20 border-[#dfb25a] text-[#dfb25a] font-bold shadow-md"
+                ? "bg-brand-soft border-[var(--brand-primary-start)] text-brand-accent font-bold shadow-md"
                 : "bg-[var(--section-bg)] border-black/10 dark:border-white/10 hover:border-white/20"
             }`}
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-extrabold text-sm">Nee, reguliere btw</span>
-              {korChoice === "nee" && <CheckCircle2 className="w-4 h-4 text-[#dfb25a]" />}
+              {korChoice === "nee" && <CheckCircle2 className="w-4 h-4 text-brand-accent" />}
             </div>
             <div className="text-[11px] opacity-75 font-normal">
               21% btw op facturen, elk kwartaal btw-aangifte, wel inkoop-btw terugvragen.
@@ -286,13 +286,13 @@ export function KorWijzer({ korChoice, onSelectChoice }: KorWijzerProps) {
             onClick={() => onSelectChoice("uitzoeken")}
             className={`p-4 rounded-xl text-left border transition ${
               korChoice === "uitzoeken"
-                ? "bg-[#dfb25a]/20 border-[#dfb25a] text-[#dfb25a] font-bold shadow-md"
+                ? "bg-brand-soft border-[var(--brand-primary-start)] text-brand-accent font-bold shadow-md"
                 : "bg-[var(--section-bg)] border-black/10 dark:border-white/10 hover:border-white/20"
             }`}
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-extrabold text-sm">Nog uitzoeken</span>
-              {korChoice === "uitzoeken" && <CheckCircle2 className="w-4 h-4 text-[#dfb25a]" />}
+              {korChoice === "uitzoeken" && <CheckCircle2 className="w-4 h-4 text-brand-accent" />}
             </div>
             <div className="text-[11px] opacity-75 font-normal">
               Beslis ik later of bespreek ik met mijn boekhouder.

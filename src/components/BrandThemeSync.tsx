@@ -1,57 +1,76 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { getBestTextColor, getContrastRatio } from "@/lib/color/colorUtils";
+import { getBestTextColor, getContrastRatio, getReadableBrandColor } from "@/lib/color/colorUtils";
+
+const PUBLIC_ROUTES = new Set(["/", "/login"]);
+
+function loadGoogleFont(fontName?: string) {
+  if (!fontName || fontName === "Inter" || typeof document === "undefined") return;
+  const id = `vsg-font-${fontName.toLowerCase().replace(/\s+/g, "-")}`;
+  if (document.getElementById(id)) return;
+  const link = document.createElement("link");
+  link.id = id;
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontName)}:wght@400;600;700;800;900&display=swap`;
+  document.head.appendChild(link);
+}
 
 export function BrandThemeSync() {
   const { resolvedTheme } = useTheme();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const root = document.documentElement;
+    const isPublicRoute = !pathname || PUBLIC_ROUTES.has(pathname) || pathname.startsWith("/auth");
+
+    const resetToDefault = () => {
+      root.style.removeProperty("--brand-primary-start");
+      root.style.removeProperty("--brand-primary-end");
+      root.style.removeProperty("--brand-accent-text");
+      root.style.removeProperty("--brand-soft-bg");
+      root.style.removeProperty("--brand-border");
+      root.style.removeProperty("--brand-dark");
+      root.style.removeProperty("--brand-light");
+      root.style.removeProperty("--on-primary");
+      root.style.removeProperty("--on-accent");
+      root.style.removeProperty("--accent-btn-border");
+      root.style.removeProperty("--surface");
+      root.style.removeProperty("--section-bg");
+      root.style.removeProperty("--text");
+      root.style.removeProperty("--font-heading");
+      root.style.removeProperty("--font-body");
+      document.title = "Vin's Survival Gids";
+    };
 
     const applyTheme = () => {
       try {
+        // Op publieke pagina's (zoals de homepage en inlogpagina) altijd de standaard huisstijl tonen
+        if (isPublicRoute) {
+          resetToDefault();
+          return;
+        }
+
+        const activeUserId: string | null = localStorage.getItem("vsg_active_user_id");
+        if (!activeUserId) {
+          resetToDefault();
+          return;
+        }
+
         let activeH3: any = null;
-        let activeUserId: string | null = localStorage.getItem("vsg_active_user_id");
-
-        if (activeUserId) {
-          const raw = localStorage.getItem(`vsg_h3_data_${activeUserId}`);
-          if (raw) {
-            try {
-              activeH3 = JSON.parse(raw);
-            } catch (e) {}
-          }
+        const raw = localStorage.getItem(`vsg_h3_data_${activeUserId}`);
+        if (raw) {
+          try {
+            activeH3 = JSON.parse(raw);
+          } catch (e) {}
         }
 
-        // Fallback: zoek eerste vsg_h3_data_ key als activeUserId nog niet gezet is
-        if (!activeH3) {
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith("vsg_h3_data_")) {
-              const raw = localStorage.getItem(key);
-              if (raw) {
-                try {
-                  const parsed = JSON.parse(raw);
-                  if (parsed.colors?.primary) {
-                    activeH3 = parsed;
-                    activeUserId = key.replace("vsg_h3_data_", "");
-                    break;
-                  }
-                } catch (e) {}
-              }
-            }
-          }
-        }
-
-        let isStyleActive = false;
-        if (activeUserId) {
-          const stylePref = localStorage.getItem(`vsg_custom_style_active_${activeUserId}`);
-          // Alleen actief als expliciet "true", of standaard op true als kleuren zijn bevestigd en nog niet eerder handmatig uitgezet
-          isStyleActive = stylePref === "true";
-        }
+        const stylePref = localStorage.getItem(`vsg_custom_style_active_${activeUserId}`);
+        const isStyleActive = stylePref === "true";
 
         if (activeH3 && isStyleActive && activeH3.colors?.primary) {
           const { primary, accent, dark, light } = activeH3.colors;
@@ -73,6 +92,19 @@ export function BrandThemeSync() {
 
           // Detecteer Dark vs Light mode accuraat (zowel via class als via resolvedTheme)
           const isDarkMode = root.classList.contains("dark") || resolvedTheme === "dark";
+          const activeSurface = isDarkMode ? (dark || "#160C05") : (light || "#FAF8F5");
+
+          // Bereken WCAG-veilige accent-tekstkleur op de actieve achtergrond (altijd >= 4.5:1 contrast)
+          const readableAccent = getReadableBrandColor(primary, activeSurface, 4.5);
+          root.style.setProperty("--brand-accent-text", readableAccent);
+          root.style.setProperty(
+            "--brand-soft-bg",
+            `color-mix(in srgb, ${primary} ${isDarkMode ? "16%" : "11%"}, transparent)`
+          );
+          root.style.setProperty(
+            "--brand-border",
+            `color-mix(in srgb, ${primary} ${isDarkMode ? "38%" : "32%"}, transparent)`
+          );
 
           if (!isDarkMode) {
             // LIGHT MODE:
@@ -90,11 +122,13 @@ export function BrandThemeSync() {
             root.style.setProperty("--section-bg", `color-mix(in srgb, ${dark || "#160C05"} 84%, ${light || "#FAF8F5"} 16%)`);
           }
 
-          // Typografie
+          // Typografie (laad alleen het gekozen lettertype dynamisch)
           if (activeH3.typography?.headingFont) {
+            loadGoogleFont(activeH3.typography.headingFont);
             root.style.setProperty("--font-heading", `'${activeH3.typography.headingFont}', sans-serif`);
           }
           if (activeH3.typography?.bodyFont) {
+            loadGoogleFont(activeH3.typography.bodyFont);
             root.style.setProperty("--font-body", `'${activeH3.typography.bodyFont}', sans-serif`);
           }
 
@@ -103,19 +137,7 @@ export function BrandThemeSync() {
           }
         } else {
           // Reset naar standaardspecificaties van het boek
-          root.style.removeProperty("--brand-primary-start");
-          root.style.removeProperty("--brand-primary-end");
-          root.style.removeProperty("--brand-dark");
-          root.style.removeProperty("--brand-light");
-          root.style.removeProperty("--on-primary");
-          root.style.removeProperty("--on-accent");
-          root.style.removeProperty("--accent-btn-border");
-          root.style.removeProperty("--surface");
-          root.style.removeProperty("--section-bg");
-          root.style.removeProperty("--text");
-          root.style.removeProperty("--font-heading");
-          root.style.removeProperty("--font-body");
-          document.title = "Vin's Survival Gids";
+          resetToDefault();
         }
       } catch (e) {
         console.error("Fout in BrandThemeSync:", e);
@@ -146,7 +168,7 @@ export function BrandThemeSync() {
       window.removeEventListener("storage", applyTheme);
       observer.disconnect();
     };
-  }, [resolvedTheme]);
+  }, [resolvedTheme, pathname]);
 
   return null;
 }

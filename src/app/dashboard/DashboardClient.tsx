@@ -24,6 +24,8 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
     // Verwijder eventuele oude unscoped test-keys die ooit zijn opgeslagen
     try {
+      localStorage.setItem("vsg_active_user_id", userId);
+      window.dispatchEvent(new Event("vsg_brand_style_changed"));
       localStorage.removeItem("vsg_h1_data");
       localStorage.removeItem("vsg_h2_data");
       localStorage.removeItem("vsg_brand_name");
@@ -92,13 +94,15 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
   const handleSignOut = async () => {
     setIsLoggingOut(true);
     try {
-      // Verwijder legacy localStorage keys
+      // Verwijder actieve gebruiker en legacy localStorage keys zodat de standaard huisstijl direct terugkomt
+      localStorage.removeItem("vsg_active_user_id");
       localStorage.removeItem("vsg_h1_data");
       localStorage.removeItem("vsg_h2_data");
       localStorage.removeItem("vsg_brand_name");
       localStorage.removeItem("vsg_h1_data_gast-gebruiker");
       localStorage.removeItem("vsg_h2_data_gast-gebruiker");
       localStorage.removeItem("vsg_brand_name_gast-gebruiker");
+      window.dispatchEvent(new Event("vsg_brand_style_changed"));
 
       const supabase = createClient();
       await supabase.auth.signOut();
@@ -182,21 +186,21 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
       {/* Actieve huisstijl alert banner */}
       {hasCustomPalette && isCustomStyleActive && (
-        <div className="max-w-4xl mx-auto mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm bg-[var(--section-bg)] border-[var(--brand-primary-start)]/30 animate-fadeIn">
+        <div className="max-w-4xl mx-auto mb-6 p-4 rounded-2xl border border-brand-soft flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm bg-[var(--section-bg)]">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#dfb25a] shrink-0" />
+            <Sparkles className="w-4 h-4 text-brand-accent shrink-0" />
             <div className="text-xs">
               <span className="font-extrabold text-[var(--text)] block">
                 {brandMeta.companyName ? `${brandMeta.companyName} is live!` : "Jouw huisstijl is actief op het dashboard!"}
               </span>
-              <span className="opacity-75">
+              <span className="opacity-80">
                 Weergegeven in jouw merkkleuren ({brandMeta.primary} &amp; {brandMeta.accent}) en typografie ({brandMeta.font || "Montserrat"}).
               </span>
             </div>
           </div>
           <Link
             href="/huisstijl"
-            className="text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-xl border border-black/15 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/5 shrink-0 transition-all"
+            className="text-xs font-extrabold uppercase tracking-wider px-3.5 py-2 rounded-xl border border-brand-soft bg-brand-soft text-brand-accent hover:brightness-95 shrink-0 transition-all"
           >
             Bekijk Brand Guide →
           </Link>
@@ -211,25 +215,25 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
           {/* Hoofdstuk 1 */}
           <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-[#dfb25a] uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider">
                   Hoofdstuk 1 • Het Denkwerk
                 </span>
                 {h1Status === "completed" ? (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 flex items-center gap-1">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30 flex items-center gap-1 shrink-0">
                     <CheckCircle2 className="w-3 h-3" /> Voltooid
                   </span>
                 ) : h1Status === "in_progress" ? (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-bold border border-amber-500/30">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold border border-amber-500/30 shrink-0">
                     In uitvoering ⏳
                   </span>
                 ) : (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 font-bold border border-blue-500/30">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold border border-blue-500/30 shrink-0">
                     Nog niet gestart
                   </span>
                 )}
               </div>
-              <h2 className="font-black text-xl mb-1 text-[var(--text)]">Je idee, Persona &amp; Belofte</h2>
+              <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">Je idee, Persona &amp; Belofte</h2>
               <p className="text-sm opacity-80 mb-6 leading-relaxed">
                 Maak je idee concreet, ontwerp je ideale klantpaspoort in de Persona Studio en formuleer je belofte.
               </p>
@@ -237,7 +241,7 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
             <Link
               href="/h1"
-              className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-bold text-xs hover:border-[#dfb25a] hover:text-[#dfb25a] transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-bold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all shadow-sm"
             >
               {h1Status === "completed" 
                 ? "Open Hoofdstuk 1 (Bewerken) →" 
@@ -249,18 +253,18 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
           {/* Hoofdstuk 2 */}
           {isH2Unlocked ? (
-            <div className="bg-gradient-to-br from-[var(--section-bg)] to-amber-950/20 p-6 rounded-2xl shadow-lg border-2 border-[#dfb25a]/50 relative overflow-hidden flex flex-col justify-between">
+            <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-md border-2 border-brand-soft relative overflow-hidden flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold text-[#dfb25a] uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#dfb25a] animate-pulse" />
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[var(--brand-primary-start)] animate-pulse" />
                     Hoofdstuk 2 • De Basis
                   </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#dfb25a]/20 text-[#dfb25a] font-black border border-[#dfb25a]/40">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft shrink-0">
                     {h2Status === "completed" ? "Voltooid ✓" : h2Status === "in_progress" ? "In uitvoering ⏳" : "Klaar om te starten 🚀"}
                   </span>
                 </div>
-                <h2 className="font-black text-xl mb-1 text-[var(--text)]">De Naamtester &amp; KvK Gids</h2>
+                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">De Naamtester &amp; KvK Gids</h2>
                 <p className="text-sm opacity-80 mb-6 leading-relaxed">
                   Test je bedrijfsnaam in de 3-namen battle, ontdek je rechtsvorm, doorloop de KOR-wijzer en print je KvK-spiekbriefje.
                 </p>
@@ -268,31 +272,31 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
               <Link
                 href="/h2"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#dfb25a] to-[#f7d57f] text-black px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-110 transition-all uppercase tracking-wider"
+                className="inline-flex items-center justify-center gap-2 bg-gradient-brand text-[var(--on-primary)] px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-105 transition-all uppercase tracking-wider"
               >
                 {h2Status === "completed" ? "Open Hoofdstuk 2 (KvK Dossier) →" : "Start Hoofdstuk 2 (Naam & KvK) →"}
               </Link>
             </div>
           ) : (
-            <div className="bg-[var(--section-bg)] opacity-75 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
+            <div className="bg-[var(--section-bg)] opacity-80 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold opacity-60 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[11px] font-bold opacity-70 uppercase tracking-wider flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" /> Hoofdstuk 2 • De Basis
                   </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-70 font-bold border border-black/10 dark:border-white/10">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-80 font-bold border border-black/10 dark:border-white/10 shrink-0">
                     Vergrendeld 🔒
                   </span>
                 </div>
-                <h2 className="font-bold text-xl mb-1 text-[var(--text)] opacity-80">De Naamtester &amp; KvK Gids</h2>
-                <p className="text-sm opacity-70 mb-6 leading-relaxed">
+                <h2 className="font-bold text-xl mb-1.5 text-[var(--text)]">De Naamtester &amp; KvK Gids</h2>
+                <p className="text-sm opacity-75 mb-6 leading-relaxed">
                   Rond eerst Hoofdstuk 1 (je idee, persona en belofte) af om dit hoofdstuk en je KvK-voorbereiding te ontgrendelen.
                 </p>
               </div>
 
               <Link
                 href="/h1"
-                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/10 dark:border-white/10 px-4 py-2.5 rounded-xl font-medium text-xs opacity-80 hover:opacity-100 hover:border-[#dfb25a] transition-all"
+                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-semibold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all"
               >
                 Rond eerst Hoofdstuk 1 af om te ontgrendelen →
               </Link>
@@ -301,18 +305,18 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
           {/* Hoofdstuk 3 */}
           {isH2Unlocked ? (
-            <div className="bg-gradient-to-br from-[var(--section-bg)] to-amber-950/20 p-6 rounded-2xl shadow-lg border-2 border-[#dfb25a]/50 relative overflow-hidden flex flex-col justify-between">
+            <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-md border-2 border-brand-soft relative overflow-hidden flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold text-[#dfb25a] uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#dfb25a] animate-pulse" />
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[var(--brand-primary-start)] animate-pulse" />
                     Hoofdstuk 3 • Visuele Identiteit
                   </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#dfb25a]/20 text-[#dfb25a] font-black border border-[#dfb25a]/40">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft shrink-0">
                     {h3Status === "completed" ? "Voltooid ✓" : h3Status === "in_progress" ? "In uitvoering ⏳" : "Klaar om te starten 🚀"}
                   </span>
                 </div>
-                <h2 className="font-black text-xl mb-1 text-[var(--text)]">Jouw LIJST, Logo &amp; Huisstijl</h2>
+                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">Jouw LIJST, Logo &amp; Huisstijl</h2>
                 <p className="text-sm opacity-80 mb-6 leading-relaxed">
                   Stel je logo-eisen vast, genereer 7 logo-concepten, bouw je kleurenpalet en transformeer het platform naar jouw stijl.
                 </p>
@@ -320,31 +324,31 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
               <Link
                 href="/h3"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#dfb25a] to-[#f7d57f] text-black px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-110 transition-all uppercase tracking-wider"
+                className="inline-flex items-center justify-center gap-2 bg-gradient-brand text-[var(--on-primary)] px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-105 transition-all uppercase tracking-wider"
               >
                 {h3Status === "completed" ? "Open Hoofdstuk 3 (Huisstijl) →" : "Start Hoofdstuk 3 (Logo & Stijl) →"}
               </Link>
             </div>
           ) : (
-            <div className="bg-[var(--section-bg)] opacity-75 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
+            <div className="bg-[var(--section-bg)] opacity-80 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold opacity-60 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[11px] font-bold opacity-70 uppercase tracking-wider flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" /> Hoofdstuk 3 • Visuele Identiteit
                   </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-70 font-bold border border-black/10 dark:border-white/10">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-80 font-bold border border-black/10 dark:border-white/10 shrink-0">
                     Vergrendeld 🔒
                   </span>
                 </div>
-                <h2 className="font-bold text-xl mb-1 text-[var(--text)] opacity-80">Jouw LIJST, Logo &amp; Huisstijl</h2>
-                <p className="text-sm opacity-70 mb-6 leading-relaxed">
+                <h2 className="font-bold text-xl mb-1.5 text-[var(--text)]">Jouw LIJST, Logo &amp; Huisstijl</h2>
+                <p className="text-sm opacity-75 mb-6 leading-relaxed">
                   Rond eerst Hoofdstuk 1 af om je visuele identiteit, logo-generator en kleurenpalet te ontgrendelen.
                 </p>
               </div>
 
               <Link
                 href="/h1"
-                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/10 dark:border-white/10 px-4 py-2.5 rounded-xl font-medium text-xs opacity-80 hover:opacity-100 hover:border-[#dfb25a] transition-all"
+                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-semibold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all"
               >
                 Rond eerst Hoofdstuk 1 af om te ontgrendelen →
               </Link>

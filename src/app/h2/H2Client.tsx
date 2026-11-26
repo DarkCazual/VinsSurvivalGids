@@ -38,6 +38,8 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
   // Laad data per specifieke gebruiker uit localStorage
   useEffect(() => {
     try {
+      localStorage.setItem("vsg_active_user_id", userId);
+      window.dispatchEvent(new Event("vsg_brand_style_changed"));
       const storageKey = `vsg_h2_data_${userId}`;
       const saved = localStorage.getItem(storageKey);
       if (saved) {
@@ -153,7 +155,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-20 selection:bg-[#dfb25a] selection:text-black">
+    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-20 selection:bg-[var(--brand-primary-start)] selection:text-[var(--on-primary)]">
       
       {/* Top Header */}
       <header className="border-b border-black/10 dark:border-white/10 bg-[var(--surface)]/80 backdrop-blur-md sticky top-0 z-40">
@@ -162,7 +164,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
           <div className="flex items-center gap-4">
             <Link 
               href="/dashboard" 
-              className="text-xs sm:text-sm font-semibold opacity-70 hover:opacity-100 transition flex items-center gap-1.5"
+              className="text-xs sm:text-sm font-semibold opacity-75 hover:opacity-100 transition flex items-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" /> Dashboard
             </Link>
@@ -174,8 +176,8 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
                 Hoofdstuk 2: De Basis
               </span>
               {h2Data.winningName && (
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#dfb25a]/20 text-[#dfb25a] font-black border border-[#dfb25a]/30 flex items-center gap-1 shadow-sm">
-                  <Crown className="w-3 h-3 fill-[#dfb25a]" /> {h2Data.winningName}
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft flex items-center gap-1 shadow-xs">
+                  <Crown className="w-3 h-3" /> {h2Data.winningName}
                 </span>
               )}
             </div>
@@ -183,16 +185,16 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
 
           <div className="flex items-center gap-3">
             {savedStatus && (
-              <span className="text-xs font-bold text-emerald-400 animate-pulse hidden sm:inline-block">
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 animate-pulse hidden sm:inline-block">
                 {savedStatus}
               </span>
             )}
             
             <button
               onClick={handleSave}
-              className="text-xs px-3.5 py-1.5 rounded-lg bg-[var(--section-bg)] border border-black/10 dark:border-white/10 font-bold hover:border-[#dfb25a] transition flex items-center gap-1.5 shadow-sm"
+              className="text-xs px-3.5 py-1.5 rounded-lg bg-[var(--section-bg)] border border-black/10 dark:border-white/10 font-bold hover:border-[var(--brand-primary-start)] transition flex items-center gap-1.5 shadow-sm"
             >
-              <Save className="w-3.5 h-3.5 text-[#dfb25a]" /> Opslaan
+              <Save className="w-3.5 h-3.5 text-brand-accent" /> Opslaan
             </button>
 
             <ThemeToggle />
@@ -331,7 +333,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
                   if (activeTab === "activiteiten") setActiveTab("kor");
                   if (activeTab === "dossier") setActiveTab("activiteiten");
                 }}
-                className="py-2.5 px-4 rounded-xl bg-[var(--section-bg)] border border-black/15 dark:border-white/15 text-xs font-bold hover:border-[#dfb25a] transition"
+                className="py-2.5 px-4 rounded-xl bg-[var(--section-bg)] border border-black/15 dark:border-white/15 text-xs font-bold hover:border-[var(--brand-primary-start)] transition"
               >
                 ← Vorige stap
               </button>

@@ -64,8 +64,8 @@ export function SbiOmschrijver({
       
       {/* Header */}
       <div className="bg-[var(--section-bg)] p-6 sm:p-7 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#dfb25a] uppercase tracking-wider mb-1.5">
-          <FileText className="w-4 h-4 text-[#dfb25a]" /> Hoofdstuk 2 • Stap 2
+        <div className="flex items-center gap-2 text-xs font-bold text-brand-accent uppercase tracking-wider mb-1.5">
+          <FileText className="w-4 h-4 text-brand-accent" /> Hoofdstuk 2 • Stap 2
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-[var(--text)] tracking-tight">
           Bedrijfsadres &amp; KvK Activiteitenomschrijving
@@ -96,7 +96,7 @@ export function SbiOmschrijver({
               value={activitiesDescription}
               onChange={(e) => onChangeActivities(e.target.value)}
               placeholder="Bijv. Installatie en montage van vloerverwarming, renovatiewerk en aanverwante technische dienstverlening..."
-              className="w-full text-xs sm:text-sm p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[#dfb25a] transition text-[var(--text)] leading-relaxed resize-none"
+              className="w-full text-xs sm:text-sm p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[var(--brand-primary-start)] transition text-[var(--text)] leading-relaxed resize-none"
             />
 
             {/* Live Feedback Melder */}
@@ -124,7 +124,7 @@ export function SbiOmschrijver({
             {/* Inspiratie templates */}
             <div className="pt-2">
               <div className="text-xs font-bold opacity-75 mb-2 flex items-center gap-1.5">
-                <Lightbulb className="w-3.5 h-3.5 text-[#dfb25a]" /> Snelle sjablonen uit het boek:
+                <Lightbulb className="w-3.5 h-3.5 text-brand-accent" /> Snelle sjablonen uit het boek:
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {exampleTemplates.map((tpl, i) => (
@@ -132,7 +132,7 @@ export function SbiOmschrijver({
                     key={i}
                     type="button"
                     onClick={() => onChangeActivities(tpl.text)}
-                    className="text-[11px] px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-[#dfb25a] hover:text-[#dfb25a] transition"
+                    className="text-[11px] px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition"
                   >
                     + {tpl.sector}
                   </button>
@@ -153,7 +153,7 @@ export function SbiOmschrijver({
         <div className="bg-[var(--section-bg)] p-6 rounded-2xl border border-black/10 dark:border-white/10 space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text)]">
-              <MapPin className="w-4 h-4 text-[#dfb25a]" />
+              <MapPin className="w-4 h-4 text-brand-accent" />
               <span>Vestigingsadres van de onderneming</span>
             </div>
 
@@ -166,7 +166,7 @@ export function SbiOmschrijver({
                 value={businessAddress}
                 onChange={(e) => onChangeAddress(e.target.value)}
                 placeholder="Bijv. Dorpsstraat 42 of Werkpand 10A"
-                className="w-full text-xs sm:text-sm p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[#dfb25a] transition text-[var(--text)]"
+                className="w-full text-xs sm:text-sm p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[var(--brand-primary-start)] transition text-[var(--text)]"
               />
             </div>
 
@@ -179,7 +179,7 @@ export function SbiOmschrijver({
                 value={postalCity}
                 onChange={(e) => onChangePostalCity(e.target.value)}
                 placeholder="Bijv. 1012 AB Amsterdam"
-                className="w-full text-xs sm:text-sm p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[#dfb25a] transition text-[var(--text)]"
+                className="w-full text-xs sm:text-sm p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[var(--brand-primary-start)] transition text-[var(--text)]"
               />
             </div>
 

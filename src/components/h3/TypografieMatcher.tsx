@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { TypographyData, ColorPaletteData } from "./types";
 import { 
   Type, 
@@ -67,6 +67,18 @@ export function TypografieMatcher({
   const [showExplanation, setShowExplanation] = useState(false);
   const [activeCategory, setActiveCategory] = useState<"all" | "serif" | "sans" | "script">("all");
 
+  // Laad de voorbeeld-lettertypes alleen wanneer de Typografie Matcher actief is (niet render-blocking op de homepage)
+  useEffect(() => {
+    const id = "vsg-h3-google-fonts";
+    if (document.getElementById(id)) return;
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Caveat:wght@700&family=Cinzel:wght@700;900&family=Dancing+Script:wght@700&family=DM+Serif+Display&family=Lora:ital,wght@0,600;1,600&family=Montserrat:wght@800;900&family=Oswald:wght@700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Space+Grotesk:wght@700&family=Work+Sans:wght@700&family=Zilla+Slab:wght@700&display=swap";
+    document.head.appendChild(link);
+  }, []);
+
   const selectedHeadingOption = FONTS.find(f => f.name === headingFont) || FONTS[4];
   const isScript = selectedHeadingOption.category === "script";
 
@@ -112,10 +124,10 @@ export function TypografieMatcher({
     <div className="space-y-8 animate-fadeIn">
       
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-[#dfb25a]/40 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-accent block mb-1">
               Stap 4 • Hoofdstuk 3: De Visuele Identiteit
             </span>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -129,7 +141,7 @@ export function TypografieMatcher({
           <button
             type="button"
             onClick={() => setShowExplanation(!showExplanation)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-[#dfb25a]"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-accent"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showExplanation ? "Verberg Fontgids" : "Fontgids uit het boek"}</span>
@@ -141,7 +153,7 @@ export function TypografieMatcher({
         {showExplanation && (
           <div className="mt-5 pt-4 border-t border-white/15 grid sm:grid-cols-3 gap-4 text-xs text-white/90 bg-black/40 p-4 rounded-xl">
             <div>
-              <span className="font-bold text-[#dfb25a] block mb-1">1. Serif (met schreven):</span>
+              <span className="font-bold text-brand-accent block mb-1">1. Serif (met schreven):</span>
               <p className="opacity-80 leading-relaxed">
                 Klassiek, gezag, geschiedenis en luxe. Geeft een gevoel van traditie en betrouwbaarheid.
               </p>
@@ -184,7 +196,7 @@ export function TypografieMatcher({
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 bg-[var(--surface)] text-sm font-medium focus:border-[#dfb25a] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 bg-[var(--surface)] text-sm font-medium focus:border-[var(--brand-primary-start)] outline-none"
             />
           </div>
           <div>
@@ -193,7 +205,7 @@ export function TypografieMatcher({
               type="text"
               value={subline}
               onChange={(e) => setSubline(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 bg-[var(--surface)] text-sm font-medium focus:border-[#dfb25a] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 bg-[var(--surface)] text-sm font-medium focus:border-[var(--brand-primary-start)] outline-none"
             />
           </div>
         </div>
@@ -233,8 +245,8 @@ export function TypografieMatcher({
               onClick={() => handleSelectHeading(f.name)}
               className={`rounded-2xl p-5 border-2 cursor-pointer transition-all flex flex-col justify-between relative overflow-hidden shadow-md group ${
                 isSelected
-                  ? "ring-4 ring-[#dfb25a] border-[#dfb25a] scale-[1.01]"
-                  : "border-black/15 hover:border-[#dfb25a]/60 hover:shadow-xl"
+                  ? "ring-4 ring-[#dfb25a] border-[var(--brand-primary-start)] scale-[1.01]"
+                  : "border-black/15 hover:border-[var(--brand-primary-start)]/60 hover:shadow-xl"
               }`}
               style={{ backgroundColor: colors.primary, color: colors.light }}
             >
@@ -275,7 +287,7 @@ export function TypografieMatcher({
                 <span className="opacity-75">
                   Geschikt voor headers, uithangbord &amp; visitekaartje
                 </span>
-                <span className="font-bold underline text-[#dfb25a] group-hover:translate-x-0.5 transition-transform">
+                <span className="font-bold underline text-brand-accent group-hover:translate-x-0.5 transition-transform">
                   {isSelected ? "Geselecteerd ✓" : "Kies dit lettertype →"}
                 </span>
               </div>
@@ -303,7 +315,7 @@ export function TypografieMatcher({
                 onClick={() => handleSelectBody(font)}
                 className={`p-3.5 rounded-xl border-2 text-left transition-all ${
                   isSelected
-                    ? "border-[#dfb25a] bg-[#dfb25a]/10 font-black shadow-sm"
+                    ? "border-[var(--brand-primary-start)] bg-brand-soft font-black shadow-sm"
                     : "border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 bg-[var(--surface)] font-medium"
                 }`}
               >

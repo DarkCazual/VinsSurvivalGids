@@ -25,36 +25,27 @@ export function BrandLogo({ title = "Vin's Survival Gids", userId }: BrandLogoPr
 
     const checkBrand = () => {
       try {
-        let h3Data: any = null;
-        let uId = userId;
-
-        // Als userId niet direct meegegeven is, zoek in localStorage
-        if (!uId) {
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith("vsg_h3_data_")) {
-              uId = key.replace("vsg_h3_data_", "");
-              break;
-            }
-          }
+        // Zonder ingelogde userId (bijv. op de publieke homepage) altijd het standaard logo tonen
+        if (!userId) {
+          setCustomBrand({ companyName: "", logoUrl: null, isCustomActive: false });
+          return;
         }
 
-        if (uId) {
-          const raw = localStorage.getItem(`vsg_h3_data_${uId}`);
-          if (raw) {
-            h3Data = JSON.parse(raw);
-          }
-          const stylePref = localStorage.getItem(`vsg_custom_style_active_${uId}`);
-          const isActive = stylePref === "true" || (stylePref === null && h3Data?.colors?.isConfirmed);
+        let h3Data: any = null;
+        const raw = localStorage.getItem(`vsg_h3_data_${userId}`);
+        if (raw) {
+          h3Data = JSON.parse(raw);
+        }
+        const stylePref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
+        const isActive = stylePref === "true";
 
-          if (h3Data && isActive && (h3Data.companyName || h3Data.logo?.selectedLogoUrl)) {
-            setCustomBrand({
-              companyName: h3Data.companyName || "",
-              logoUrl: h3Data.colors?.recoloredLogoUrl || h3Data.logo?.selectedLogoUrl || null,
-              isCustomActive: true,
-            });
-            return;
-          }
+        if (h3Data && isActive && (h3Data.companyName || h3Data.logo?.selectedLogoUrl)) {
+          setCustomBrand({
+            companyName: h3Data.companyName || "",
+            logoUrl: h3Data.colors?.recoloredLogoUrl || h3Data.logo?.selectedLogoUrl || null,
+            isCustomActive: true,
+          });
+          return;
         }
 
         setCustomBrand({ companyName: "", logoUrl: null, isCustomActive: false });

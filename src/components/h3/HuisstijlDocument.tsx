@@ -290,7 +290,7 @@ DE 5 GOUDEN VRAGEN:
       {/* Snelle aanpasbalk (print:hidden) */}
       <div className="print:hidden bg-black/5 dark:bg-white/5 p-3 rounded-xl border border-black/10 dark:border-white/10 flex items-center justify-between text-xs overflow-x-auto gap-2">
         <span className="font-bold opacity-70 flex items-center gap-1.5 shrink-0">
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#dfb25a]" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-brand-accent" />
           Pas iets aan:
         </span>
         <div className="flex gap-1.5 shrink-0">
@@ -366,7 +366,7 @@ DE 5 GOUDEN VRAGEN:
         {/* TITEL & HEADER DOCUMENT */}
         <div className="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
           <div>
-            <span className="text-[11px] font-black tracking-widest text-[#dfb25a] uppercase block">
+            <span className="text-[11px] font-black tracking-widest text-brand-accent uppercase block">
               Brand Style Guide • Vin&apos;s Survival Gids
             </span>
             <h1 

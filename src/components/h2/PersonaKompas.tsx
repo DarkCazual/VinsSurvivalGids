@@ -123,7 +123,7 @@ export function PersonaKompas({ userId }: PersonaKompasProps) {
             {/* Drawer Header */}
             <div className="flex justify-between items-center pb-3 border-b border-black/10 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <Compass className="w-5 h-5" style={{ color: primary }} />
+                <Compass className="w-5 h-5 text-brand-accent" />
                 <h3 className="font-black text-base text-[var(--text)] tracking-tight">
                   Persona-Kompas
                 </h3>
@@ -133,6 +133,7 @@ export function PersonaKompas({ userId }: PersonaKompasProps) {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 transition text-[var(--text)]"
+                aria-label="Sluit Persona-Kompas"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -141,17 +142,8 @@ export function PersonaKompas({ userId }: PersonaKompasProps) {
             {persona ? (
               <>
                 {/* Check-in Vraag uit het boek */}
-                <div 
-                  className="p-3.5 rounded-xl text-xs leading-relaxed space-y-1 border"
-                  style={{ 
-                    backgroundColor: brandColors ? `color-mix(in srgb, ${brandColors.primary} 12%, transparent)` : "rgba(223, 178, 90, 0.12)",
-                    borderColor: brandColors ? `color-mix(in srgb, ${brandColors.primary} 35%, transparent)` : "rgba(223, 178, 90, 0.35)"
-                  }}
-                >
-                  <div 
-                    className="font-extrabold flex items-center gap-1.5 text-[11px] uppercase tracking-wider"
-                    style={{ color: primary }}
-                  >
+                <div className="p-3.5 rounded-xl text-xs leading-relaxed space-y-1 border border-brand-soft bg-brand-soft">
+                  <div className="font-extrabold flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-brand-accent">
                     <Target className="w-3.5 h-3.5" /> De Gouden Vraag:
                   </div>
                   <p className="text-[var(--text)] italic font-medium">
@@ -169,10 +161,10 @@ export function PersonaKompas({ userId }: PersonaKompasProps) {
                 >
                   <div className="flex items-center gap-3">
                     <div 
-                      className="w-16 h-16 rounded-full overflow-hidden shrink-0 border-2"
+                      className="w-16 h-16 rounded-full overflow-hidden shrink-0 border-2 bg-[#26160d]"
                       style={{ borderColor: primary }}
                     >
-                      <AvatarDisplay persona={persona} showHud={false} className="scale-75 -translate-y-5" />
+                      <AvatarDisplay persona={persona} compact />
                     </div>
                     <div className="space-y-0.5">
                       <div className="text-sm font-extrabold text-white">{persona.name}</div>
@@ -239,14 +231,8 @@ export function PersonaKompas({ userId }: PersonaKompasProps) {
                 </div>
               </>
             ) : (
-              <div 
-                className="p-5 rounded-2xl border text-xs space-y-4"
-                style={{
-                  backgroundColor: brandColors ? `color-mix(in srgb, ${brandColors.primary} 10%, transparent)` : "rgba(223, 178, 90, 0.1)",
-                  borderColor: brandColors ? `color-mix(in srgb, ${brandColors.primary} 30%, transparent)` : "rgba(223, 178, 90, 0.3)"
-                }}
-              >
-                <div className="flex items-center gap-2 font-extrabold text-sm" style={{ color: primary }}>
+              <div className="p-5 rounded-2xl border border-brand-soft bg-brand-soft text-xs space-y-4">
+                <div className="flex items-center gap-2 font-extrabold text-sm text-brand-accent">
                   <Compass className="w-4 h-4" />
                   <span>Geen Klantpersona Opgeslagen</span>
                 </div>

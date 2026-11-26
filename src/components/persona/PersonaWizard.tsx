@@ -226,7 +226,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#dfb25a]/20 text-[#dfb25a] border border-[#dfb25a]/40">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-soft text-brand-accent border border-brand-soft">
                 Stap {currentStep} van {totalSteps}
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-gradient-brand">
@@ -240,7 +240,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
           <button
             onClick={() => setShowPassport(true)}
-            className="text-xs px-3.5 py-2 rounded-xl bg-[var(--surface)] border border-[#dfb25a]/50 text-[#dfb25a] font-bold hover:bg-[#dfb25a]/10 transition flex items-center gap-1.5 shadow-sm"
+            className="text-xs px-3.5 py-2 rounded-xl bg-[var(--surface)] border border-brand-soft text-brand-accent font-bold hover:bg-brand-soft transition flex items-center gap-1.5 shadow-sm"
           >
             <Award className="w-4 h-4" /> Bekijk Paspoort
           </button>
@@ -267,7 +267,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-black flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-white text-xs flex items-center justify-center font-bold">1</span>
+                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">1</span>
                     Demografie: Geslacht &amp; Leeftijd
                   </h3>
                   <p className="text-xs opacity-75 mt-1">
@@ -277,7 +277,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 1: Geslacht */}
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 1: Wat is het primaire geslacht van jouw doelgroep?
                   </label>
                   <p className="text-xs opacity-70">
@@ -289,8 +289,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                       onClick={() => updatePersona("gender", "man")}
                       className={`p-4 rounded-xl border-2 text-left transition flex items-center gap-3 ${
                         persona.gender === "man"
-                          ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                          : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                          ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                          : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                       }`}
                     >
                       <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-500 flex items-center justify-center text-xl shrink-0">
@@ -307,8 +307,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                       onClick={() => updatePersona("gender", "vrouw")}
                       className={`p-4 rounded-xl border-2 text-left transition flex items-center gap-3 ${
                         persona.gender === "vrouw"
-                          ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                          : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                          ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                          : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                       }`}
                     >
                       <div className="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-500 flex items-center justify-center text-xl shrink-0">
@@ -324,7 +324,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 2: Leeftijd */}
                 <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/10">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 2: In welke leeftijdscategorie zit jouw ideale doelgroep?
                   </label>
                   <p className="text-xs opacity-70">
@@ -338,8 +338,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                         onClick={() => updatePersona("ageGroup", opt.value)}
                         className={`p-3.5 rounded-xl border-2 text-left transition flex items-center gap-3 ${
                           persona.ageGroup === opt.value
-                            ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                            ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                         }`}
                       >
                         <span className="text-2xl">{opt.icon}</span>
@@ -356,7 +356,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 3: Naam */}
                 <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/10">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 3: Welke fictieve naam geef je aan deze persona?
                   </label>
                   <p className="text-xs opacity-70">
@@ -367,7 +367,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                     value={persona.name}
                     onChange={(e) => updatePersona("name", e.target.value)}
                     placeholder="Bijv. Mark de Vries of Sandra Jansen"
-                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 px-4 py-2.5 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a]"
+                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 px-4 py-2.5 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)]"
                   />
                 </div>
               </div>
@@ -378,7 +378,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-black flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-white text-xs flex items-center justify-center font-bold">2</span>
+                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">2</span>
                     Koopkracht &amp; Kledingstijl
                   </h3>
                   <p className="text-xs opacity-75 mt-1">
@@ -387,7 +387,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag: Welk inkomensniveau en welke koopkracht heeft jouw ideale doelgroep?
                   </label>
                   <p className="text-xs opacity-70">
@@ -402,14 +402,14 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                         onClick={() => updatePersona("incomeLevel", opt.value)}
                         className={`w-full p-4 rounded-xl border-2 text-left transition flex items-start justify-between gap-4 ${
                           persona.incomeLevel === opt.value
-                            ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                            ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                         }`}
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="font-extrabold text-sm sm:text-base">{opt.label}</span>
-                            <span className="text-xs font-mono font-bold text-[#dfb25a]">{opt.stars}</span>
+                            <span className="text-xs font-mono font-bold text-brand-accent">{opt.stars}</span>
                           </div>
                           <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                             👔 Kledingstijl: {opt.clothes}
@@ -433,7 +433,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-black flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-white text-xs flex items-center justify-center font-bold">3</span>
+                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">3</span>
                     Beroepssector &amp; Dagelijkse Bezigheden
                   </h3>
                   <p className="text-xs opacity-75 mt-1">
@@ -443,7 +443,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 1: Beroep */}
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 1: In welke beroepssector of levensfase bevindt jouw doelgroep zich?
                   </label>
                   <p className="text-xs opacity-70">
@@ -457,8 +457,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                         onClick={() => updatePersona("jobSector", opt.value)}
                         className={`p-3 rounded-xl border-2 text-left transition flex items-center gap-3 ${
                           persona.jobSector === opt.value
-                            ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                            ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                         }`}
                       >
                         <span className="text-2xl shrink-0">{opt.icon}</span>
@@ -473,7 +473,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 2: Interesses */}
                 <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/10">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 2: Welke interesses en passies typeren jouw klant in zijn/haar vrije tijd?
                   </label>
                   <p className="text-xs opacity-70">
@@ -489,8 +489,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                           onClick={() => toggleLifestyle(tag)}
                           className={`text-xs px-3 py-1.5 rounded-full font-medium transition flex items-center gap-1.5 ${
                             isSelected
-                              ? "bg-gradient-brand text-white shadow-sm"
-                              : "bg-[var(--surface)] border border-black/10 dark:border-white/10 hover:border-[#dfb25a]/50"
+                              ? "bg-gradient-brand text-[var(--on-primary)] shadow-sm"
+                              : "bg-[var(--surface)] border border-black/10 dark:border-white/10 hover:border-[var(--brand-primary-start)]/50"
                           }`}
                         >
                           {isSelected && <Check className="w-3 h-3" />}
@@ -508,7 +508,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-black flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-white text-xs flex items-center justify-center font-bold">4</span>
+                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">4</span>
                     Wonen, Gezin &amp; Online Hangouts
                   </h3>
                   <p className="text-xs opacity-75 mt-1">
@@ -518,7 +518,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 1: Gezinssituatie */}
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 1: Wat is de gezinssituatie van jouw ideale klant?
                   </label>
                   <p className="text-xs opacity-70">
@@ -532,8 +532,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                         onClick={() => updatePersona("familySituation", opt.value)}
                         className={`p-3 rounded-xl border-2 text-left transition ${
                           persona.familySituation === opt.value
-                            ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                            ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                         }`}
                       >
                         <div className="font-bold text-xs">{opt.label}</div>
@@ -545,7 +545,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 2: Woonomgeving */}
                 <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/10">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 2: In wat voor woonomgeving en type woning resideert jouw klant?
                   </label>
                   <p className="text-xs opacity-70">
@@ -559,8 +559,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                         onClick={() => updatePersona("housing", opt.value)}
                         className={`p-3 rounded-xl border-2 text-center transition flex flex-col items-center gap-1 ${
                           persona.housing === opt.value
-                            ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                            ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                         }`}
                       >
                         <span className="text-xl">{opt.icon}</span>
@@ -572,7 +572,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 3: Online Hangouts */}
                 <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/10">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 3: Op welke online platformen bevindt jouw doelgroep zich dagelijks?
                   </label>
                   <p className="text-xs opacity-70">
@@ -588,15 +588,15 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                           onClick={() => togglePlatform(opt.value)}
                           className={`p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 ${
                             isSelected
-                              ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                              : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                              ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                              : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <span>{opt.icon}</span>
                             <span className="font-bold text-xs">{opt.label}</span>
                           </div>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#dfb25a]" />}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-brand-accent" />}
                         </button>
                       );
                     })}
@@ -610,7 +610,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-black flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-white text-xs flex items-center justify-center font-bold">5</span>
+                    <span className="w-6 h-6 rounded-full bg-gradient-brand text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">5</span>
                     Het Cruciale Koopmotief &amp; Pijnpunt
                   </h3>
                   <p className="text-xs opacity-75 mt-1">
@@ -620,7 +620,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 1: Primair criterium */}
                 <div className="space-y-2.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 1: Wat is voor jouw doelgroep het allerbelangrijkste koopcriterium in jouw vakgebied?
                   </label>
                   <p className="text-xs opacity-70">
@@ -634,8 +634,8 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                         onClick={() => updatePersona("coreMotivation", opt.value)}
                         className={`w-full p-3.5 rounded-xl border-2 text-left transition flex items-start gap-3 ${
                           persona.coreMotivation === opt.value
-                            ? "border-[#dfb25a] bg-[#dfb25a]/15 shadow-md"
-                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[#dfb25a]/50"
+                            ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md"
+                            : "border-black/10 dark:border-white/10 bg-[var(--surface)] hover:border-[var(--brand-primary-start)]/50"
                         }`}
                       >
                         <span className="text-2xl shrink-0">{opt.icon}</span>
@@ -650,7 +650,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
                 {/* VRAAG 2: Specifieke praktijksituatie */}
                 <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/10">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                     Vraag 2: Wat is hun specifieke praktijksituatie of acute pijnpunt?
                   </label>
                   <p className="text-xs opacity-70">
@@ -661,7 +661,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                     value={persona.customContext}
                     onChange={(e) => updatePersona("customContext", e.target.value)}
                     placeholder="Typ hier de specifieke praktijksituatie..."
-                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-sm resize-none"
+                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-sm resize-none"
                   />
                 </div>
               </div>
@@ -685,7 +685,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
               <button
                 type="button"
                 onClick={nextStep}
-                className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-brand text-white flex items-center gap-1.5 hover:opacity-90 shadow-md transition"
+                className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-brand text-[var(--on-primary)] flex items-center gap-1.5 hover:opacity-90 shadow-md transition"
               >
                 {currentStep === totalSteps ? (
                   <>
@@ -709,7 +709,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
 
             {/* Snelle feedback badge */}
             <div className="p-3.5 rounded-xl bg-[var(--section-bg)] border border-black/5 dark:border-white/10 text-xs flex items-start gap-2.5 shadow-sm">
-              <Sparkles className="w-4 h-4 text-[#dfb25a] shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-brand-accent shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-gradient-brand block">
                   Karakter reageert live!

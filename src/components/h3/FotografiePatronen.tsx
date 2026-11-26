@@ -119,10 +119,10 @@ export function FotografiePatronen({
     <div className="space-y-8 animate-fadeIn">
       
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-[#dfb25a]/40 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-accent block mb-1">
               Stap 5 • Hoofdstuk 3: De Visuele Identiteit
             </span>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -136,7 +136,7 @@ export function FotografiePatronen({
           <button
             type="button"
             onClick={() => setShowExplanation(!showExplanation)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-[#dfb25a]"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-accent"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showExplanation ? "Verberg Beeldregels" : "Beeldregels uit het boek"}</span>
@@ -148,7 +148,7 @@ export function FotografiePatronen({
         {showExplanation && (
           <div className="mt-5 pt-4 border-t border-white/15 grid sm:grid-cols-3 gap-4 text-xs text-white/90 bg-black/40 p-4 rounded-xl">
             <div>
-              <span className="font-bold text-[#dfb25a] block mb-1">1. Mensen en Expressie:</span>
+              <span className="font-bold text-brand-accent block mb-1">1. Mensen en Expressie:</span>
               <p className="opacity-80 leading-relaxed">
                 Kies bewust: warm en toegankelijk lachend, of gefocust, serieus en vakkundig aan het werk.
               </p>
@@ -182,14 +182,14 @@ export function FotografiePatronen({
           
           {/* Regel 1: Expressie */}
           <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 space-y-2">
-            <span className="text-[11px] font-bold text-[#dfb25a] uppercase tracking-wider block">Expressie</span>
+            <span className="text-[11px] font-bold text-brand-accent uppercase tracking-wider block">Expressie</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => updateRules("lachend", gaze, lighting, iconStyle, patternUrl)}
                 className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all border ${
                   expression === "lachend"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a] font-black"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)] font-black"
                     : "bg-[var(--surface)] text-[var(--text)] border-black/10 dark:border-white/10 opacity-75"
                 }`}
               >
@@ -200,7 +200,7 @@ export function FotografiePatronen({
                 onClick={() => updateRules("serieus", gaze, lighting, iconStyle, patternUrl)}
                 className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all border ${
                   expression === "serieus"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a] font-black"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)] font-black"
                     : "bg-[var(--surface)] text-[var(--text)] border-black/10 dark:border-white/10 opacity-75"
                 }`}
               >
@@ -211,14 +211,14 @@ export function FotografiePatronen({
 
           {/* Regel 2: Blikrichting */}
           <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 space-y-2">
-            <span className="text-[11px] font-bold text-[#dfb25a] uppercase tracking-wider block">Blikrichting</span>
+            <span className="text-[11px] font-bold text-brand-accent uppercase tracking-wider block">Blikrichting</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => updateRules(expression, "camera", lighting, iconStyle, patternUrl)}
                 className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all border ${
                   gaze === "camera"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a] font-black"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)] font-black"
                     : "bg-[var(--surface)] text-[var(--text)] border-black/10 dark:border-white/10 opacity-75"
                 }`}
               >
@@ -229,7 +229,7 @@ export function FotografiePatronen({
                 onClick={() => updateRules(expression, "wegkijkend", lighting, iconStyle, patternUrl)}
                 className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all border ${
                   gaze === "wegkijkend"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a] font-black"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)] font-black"
                     : "bg-[var(--surface)] text-[var(--text)] border-black/10 dark:border-white/10 opacity-75"
                 }`}
               >
@@ -240,14 +240,14 @@ export function FotografiePatronen({
 
           {/* Regel 3: Belichting */}
           <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 space-y-2">
-            <span className="text-[11px] font-bold text-[#dfb25a] uppercase tracking-wider block">Belichting</span>
+            <span className="text-[11px] font-bold text-brand-accent uppercase tracking-wider block">Belichting</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => updateRules(expression, gaze, "licht", iconStyle, patternUrl)}
                 className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all border ${
                   lighting === "licht"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a] font-black"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)] font-black"
                     : "bg-[var(--surface)] text-[var(--text)] border-black/10 dark:border-white/10 opacity-75"
                 }`}
               >
@@ -258,7 +258,7 @@ export function FotografiePatronen({
                 onClick={() => updateRules(expression, gaze, "donker", iconStyle, patternUrl)}
                 className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all border ${
                   lighting === "donker"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a] font-black"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)] font-black"
                     : "bg-[var(--surface)] text-[var(--text)] border-black/10 dark:border-white/10 opacity-75"
                 }`}
               >
@@ -275,7 +275,7 @@ export function FotografiePatronen({
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <div>
             <h2 className="text-base font-black text-[var(--text)] flex items-center gap-2">
-              <Camera className="w-4 h-4 text-[#dfb25a]" />
+              <Camera className="w-4 h-4 text-brand-accent" />
               2. Sfeerfoto&apos;s voor je Moodboard ({photos.length}/3 geselecteerd)
             </h2>
             <p className="text-xs opacity-75 mt-0.5">
@@ -283,7 +283,7 @@ export function FotografiePatronen({
             </p>
           </div>
 
-          <label className="px-3.5 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-[#dfb25a]/20 hover:text-[#dfb25a] text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 border border-black/10 dark:border-white/10">
+          <label className="px-3.5 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-brand-soft hover:text-brand-accent text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 border border-black/10 dark:border-white/10">
             <Upload className="w-3.5 h-3.5" /> Upload eigen foto
             <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
           </label>
@@ -299,7 +299,7 @@ export function FotografiePatronen({
                 onClick={() => togglePhoto(p.url)}
                 className={`rounded-xl overflow-hidden border-2 cursor-pointer transition-all relative aspect-square group shadow-sm ${
                   isSelected 
-                    ? "border-[#dfb25a] ring-2 ring-[#dfb25a]/40 scale-95" 
+                    ? "border-[var(--brand-primary-start)] ring-2 ring-[#dfb25a]/40 scale-95" 
                     : "border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30"
                 }`}
               >
@@ -337,7 +337,7 @@ export function FotografiePatronen({
                   onClick={() => updateRules(expression, gaze, lighting, iconStyle, pat.id)}
                   className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
                     isSelected
-                      ? "border-[#dfb25a] bg-[#dfb25a]/10 font-black shadow-sm"
+                      ? "border-[var(--brand-primary-start)] bg-brand-soft font-black shadow-sm"
                       : "border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 bg-[var(--surface)]"
                   }`}
                 >
@@ -362,7 +362,7 @@ export function FotografiePatronen({
               onClick={() => updateRules(expression, gaze, lighting, "lijn", patternUrl)}
               className={`p-4 rounded-xl border-2 text-center transition-all ${
                 iconStyle === "lijn"
-                  ? "border-[#dfb25a] bg-[#dfb25a]/10 font-black shadow-sm"
+                  ? "border-[var(--brand-primary-start)] bg-brand-soft font-black shadow-sm"
                   : "border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 bg-[var(--surface)]"
               }`}
             >
@@ -378,7 +378,7 @@ export function FotografiePatronen({
               onClick={() => updateRules(expression, gaze, lighting, "vlak", patternUrl)}
               className={`p-4 rounded-xl border-2 text-center transition-all ${
                 iconStyle === "vlak"
-                  ? "border-[#dfb25a] bg-[#dfb25a]/10 font-black shadow-sm"
+                  ? "border-[var(--brand-primary-start)] bg-brand-soft font-black shadow-sm"
                   : "border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 bg-[var(--surface)]"
               }`}
             >

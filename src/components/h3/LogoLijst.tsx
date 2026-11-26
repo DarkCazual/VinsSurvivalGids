@@ -74,7 +74,7 @@ export const LOGO_TYPES: LogoTypeInfo[] = [
     title: "Embleem",
     subtitle: "Badge, zegel of schild",
     desc: "Tekst en illustratie gevangen in een strakke badge of authentiek keurmerk.",
-    icon: <FileBadge2 className="w-5 h-5 text-[#dfb25a]" />,
+    icon: <FileBadge2 className="w-5 h-5 text-brand-accent" />,
     example: "Bv. Starbucks, Harley-Davidson, Porsche",
   },
   {
@@ -180,13 +180,13 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
     <div className="space-y-8 animate-fadeIn">
       
       {/* Introductie & Kop */}
-      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-[#dfb25a]/40 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#dfb25a]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+        <div className="absolute -top-12 -right-12 w-48 h-48 bg-brand-soft rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-accent">
                 Stap 1 • Hoofdstuk 3: De Visuele Identiteit
               </span>
             </div>
@@ -194,7 +194,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
               Jouw LIJST: Wat WEL en wat NIET in je logo?
             </h1>
             <p className="text-white/80 text-sm mt-1 max-w-2xl">
-              Voor {companyName ? <strong className="text-[#dfb25a]">{companyName}</strong> : "jouw onderneming"}. 
+              Voor {companyName ? <strong className="text-brand-accent">{companyName}</strong> : "jouw onderneming"}. 
               Voordat je met AI of een ontwerper aan de slag gaat, leg je eerst de grenzen vast.
               Kleur laten we nog bewust even weg: we focussen puur op de symbolen en sfeer.
             </p>
@@ -203,7 +203,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
           <button
             type="button"
             onClick={() => setShowCafeDeBeer(!showCafeDeBeer)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-[#dfb25a]"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-accent"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showCafeDeBeer ? "Verberg Café De Beer" : "Voorbeeld Café De Beer"}</span>
@@ -215,7 +215,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
         {showCafeDeBeer && (
           <div className="mt-5 pt-4 border-t border-white/15 text-xs text-white/90 grid sm:grid-cols-3 gap-4 bg-black/40 p-4 rounded-xl">
             <div>
-              <span className="font-bold text-[#dfb25a] block mb-1">✓ WEL in het logo:</span>
+              <span className="font-bold text-brand-accent block mb-1">✓ WEL in het logo:</span>
               <p className="opacity-90 leading-relaxed">
                 Een woeste berenkop, houten textuur, bierschuim, klauwen.
               </p>
@@ -240,7 +240,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
       <div className="bg-[var(--section-bg)] p-6 rounded-2xl border border-black/5 dark:border-white/10 shadow-sm space-y-4">
         <div>
           <h2 className="text-lg font-black text-[var(--text)] flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#dfb25a]" />
+            <Sparkles className="w-5 h-5 text-brand-accent" />
             1. Kies eventueel je voorkeurs-logotype (of verken ze straks allemaal)
           </h2>
           <p className="text-xs opacity-75 mt-0.5">
@@ -258,8 +258,8 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
                 onClick={() => selectPreferredType(lt.type)}
                 className={`text-left p-4 rounded-xl border-2 transition-all flex flex-col justify-between relative group ${
                   isSelected
-                    ? "border-[#dfb25a] bg-[#dfb25a]/10 shadow-md ring-2 ring-[#dfb25a]/30"
-                    : "border-black/10 dark:border-white/10 hover:border-[#dfb25a]/50 bg-black/5 dark:bg-white/5"
+                    ? "border-[var(--brand-primary-start)] bg-brand-soft shadow-md ring-2 ring-[#dfb25a]/30"
+                    : "border-black/10 dark:border-white/10 hover:border-[var(--brand-primary-start)]/50 bg-black/5 dark:bg-white/5"
                 }`}
               >
                 {isSelected && (
@@ -274,7 +274,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
                     </div>
                     <span className="font-extrabold text-sm text-[var(--text)]">{lt.title}</span>
                   </div>
-                  <p className="text-[11px] font-medium text-[#dfb25a] mb-1.5">{lt.subtitle}</p>
+                  <p className="text-[11px] font-medium text-brand-accent mb-1.5">{lt.subtitle}</p>
                   <p className="text-xs opacity-80 leading-relaxed mb-3">{lt.desc}</p>
                 </div>
                 <div className="pt-2 border-t border-black/5 dark:border-white/10 text-[10px] opacity-70 italic">
@@ -459,7 +459,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
       <div className="bg-[var(--section-bg)] p-6 rounded-2xl border border-black/5 dark:border-white/10 shadow-sm space-y-4">
         <div>
           <h3 className="text-base font-black text-[var(--text)] flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#dfb25a]" />
+            <Sparkles className="w-4 h-4 text-brand-accent" />
             3. De sfeer in drie woorden
           </h3>
           <p className="text-xs opacity-75 mt-0.5">
@@ -476,7 +476,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
                 value={data.sfeerWoorden[idx] || ""}
                 onChange={(e) => updateSfeer(idx, e.target.value)}
                 placeholder={idx === 0 ? "Bv. Nuchter" : idx === 1 ? "Bv. Ambachtelijk" : "Bv. Betrouwbaar"}
-                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 bg-[var(--surface)] text-sm font-medium focus:border-[#dfb25a] outline-none transition-all"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 bg-[var(--surface)] text-sm font-medium focus:border-[var(--brand-primary-start)] outline-none transition-all"
               />
             </div>
           ))}

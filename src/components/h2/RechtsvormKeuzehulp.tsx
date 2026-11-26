@@ -115,8 +115,8 @@ export function RechtsvormKeuzehulp({
       
       {/* Introductie Header */}
       <div className="bg-[var(--section-bg)] p-6 sm:p-7 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#dfb25a] uppercase tracking-wider mb-1.5">
-          <Scale className="w-4 h-4 text-[#dfb25a]" /> Hoofdstuk 2 • Stap 2
+        <div className="flex items-center gap-2 text-xs font-bold text-brand-accent uppercase tracking-wider mb-1.5">
+          <Scale className="w-4 h-4 text-brand-accent" /> Hoofdstuk 2 • Stap 2
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-[var(--text)] tracking-tight">
           De Rechtsvorm Keuzehulp
@@ -130,7 +130,7 @@ export function RechtsvormKeuzehulp({
       {/* 3-Vragen Beslis Quiz */}
       <div className="bg-gradient-to-br from-[var(--section-bg)] to-black/30 p-6 rounded-2xl border border-black/10 dark:border-white/10 space-y-6">
         <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--text)]">
-          <Sparkles className="w-4 h-4 text-[#dfb25a]" />
+          <Sparkles className="w-4 h-4 text-brand-accent" />
           <span>Snelle 3-Vragen Beslisboom: ontdek jouw ideale match</span>
         </div>
 
@@ -147,7 +147,7 @@ export function RechtsvormKeuzehulp({
                 onClick={() => setPartnerAnswer("alleen")}
                 className={`p-2.5 rounded-lg text-xs font-bold flex flex-col items-center gap-1 transition border ${
                   partnerAnswer === "alleen"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -158,7 +158,7 @@ export function RechtsvormKeuzehulp({
                 onClick={() => setPartnerAnswer("samen")}
                 className={`p-2.5 rounded-lg text-xs font-bold flex flex-col items-center gap-1 transition border ${
                   partnerAnswer === "samen"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -178,7 +178,7 @@ export function RechtsvormKeuzehulp({
                 onClick={() => setRiskAnswer("laag")}
                 className={`p-2.5 rounded-lg text-xs font-bold flex flex-col items-center gap-1 transition border ${
                   riskAnswer === "laag"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -189,7 +189,7 @@ export function RechtsvormKeuzehulp({
                 onClick={() => setRiskAnswer("hoog")}
                 className={`p-2.5 rounded-lg text-xs font-bold flex flex-col items-center gap-1 transition border ${
                   riskAnswer === "hoog"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -209,7 +209,7 @@ export function RechtsvormKeuzehulp({
                 onClick={() => setProfitAnswer("laag")}
                 className={`p-2.5 rounded-lg text-xs font-bold flex flex-col items-center gap-1 transition border ${
                   profitAnswer === "laag"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -220,7 +220,7 @@ export function RechtsvormKeuzehulp({
                 onClick={() => setProfitAnswer("hoog")}
                 className={`p-2.5 rounded-lg text-xs font-bold flex flex-col items-center gap-1 transition border ${
                   profitAnswer === "hoog"
-                    ? "bg-[#dfb25a] text-black border-[#dfb25a]"
+                    ? "bg-[#dfb25a] text-black border-[var(--brand-primary-start)]"
                     : "bg-black/10 dark:bg-white/10 border-transparent hover:border-white/20"
                 }`}
               >
@@ -233,9 +233,9 @@ export function RechtsvormKeuzehulp({
 
         {/* Dynamisch Advies Kaartje */}
         {advisedForm && (
-          <div className="p-4 sm:p-5 rounded-xl bg-gradient-to-r from-[#dfb25a]/20 to-emerald-500/20 border border-[#dfb25a]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in">
+          <div className="p-4 sm:p-5 rounded-xl bg-gradient-to-r from-[#dfb25a]/20 to-emerald-500/20 border border-brand-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in">
             <div className="space-y-1">
-              <div className="text-xs font-bold text-[#dfb25a] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-xs font-bold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Jouw advies:
               </div>
               <div className="text-base font-black text-[var(--text)] capitalize">
@@ -266,7 +266,7 @@ export function RechtsvormKeuzehulp({
               key={item.id}
               className={`rounded-2xl p-6 flex flex-col justify-between border transition-all duration-300 ${
                 isSelected
-                  ? "bg-gradient-to-b from-[#2a1b0b] to-[#160c05] border-2 border-[#dfb25a] shadow-xl ring-2 ring-[#dfb25a]/30"
+                  ? "bg-gradient-to-b from-[#2a1b0b] to-[#160c05] border-2 border-[var(--brand-primary-start)] shadow-xl ring-2 ring-[#dfb25a]/30"
                   : "bg-[var(--section-bg)] border-black/10 dark:border-white/10 hover:border-white/20 shadow-sm"
               }`}
             >
@@ -282,7 +282,7 @@ export function RechtsvormKeuzehulp({
                       {item.badge}
                     </span>
                   </div>
-                  <p className="text-xs text-[#dfb25a] font-medium">
+                  <p className="text-xs text-brand-accent font-medium">
                     {item.bestFor}
                   </p>
                 </div>

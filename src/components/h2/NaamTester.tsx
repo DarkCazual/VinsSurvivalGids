@@ -122,8 +122,8 @@ export function NaamTester({
       <div className="bg-[var(--section-bg)] p-6 sm:p-7 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#dfb25a] uppercase tracking-wider">
-              <Sparkles className="w-4 h-4 text-[#dfb25a]" /> Hoofdstuk 2 • Stap 1
+            <div className="flex items-center gap-2 text-xs font-bold text-brand-accent uppercase tracking-wider">
+              <Sparkles className="w-4 h-4 text-brand-accent" /> Hoofdstuk 2 • Stap 1
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-[var(--text)] tracking-tight">
               De Grote Bedrijfsnaam Battle
@@ -155,7 +155,7 @@ export function NaamTester({
               Vervolgens kregen potentiële klanten alleen pagina&apos;s over het Rijksmuseum en concurrenten te zien. 
               Hij was virtueel onvindbaar en kon na een jaar zijn hele inschrijving en busbelettering overdoen.
             </p>
-            <p className="text-[#dfb25a] font-semibold">
+            <p className="text-brand-accent font-semibold">
               Les uit het boek: Als Google denkt dat jouw naam een typefout is van een populairder woord, kies een andere naam!
             </p>
           </div>
@@ -175,7 +175,7 @@ export function NaamTester({
               key={item.id}
               className={`relative flex flex-col justify-between rounded-2xl p-5 sm:p-6 transition-all duration-300 ${
                 isWinner 
-                  ? "bg-gradient-to-b from-[#2a1b0b] to-[#160c05] border-2 border-[#dfb25a] shadow-2xl scale-[1.01] ring-2 ring-[#dfb25a]/30" 
+                  ? "bg-gradient-to-b from-[#2a1b0b] to-[#160c05] border-2 border-[var(--brand-primary-start)] shadow-2xl scale-[1.01] ring-2 ring-[#dfb25a]/30" 
                   : "bg-[var(--section-bg)] border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 shadow-sm"
               }`}
             >
@@ -220,7 +220,7 @@ export function NaamTester({
                     value={item.name}
                     onChange={(e) => onUpdateName(item.id, { name: e.target.value })}
                     placeholder={`Bijv. ${index === 0 ? "Epe Montage" : index === 1 ? "WarmteVast" : "Novarise"}`}
-                    className="w-full text-base sm:text-lg font-black tracking-tight px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[#dfb25a] transition text-[var(--text)]"
+                    className="w-full text-base sm:text-lg font-black tracking-tight px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 focus:outline-none focus:border-[var(--brand-primary-start)] transition text-[var(--text)]"
                   />
                 </div>
 
@@ -233,7 +233,7 @@ export function NaamTester({
                     <button
                       type="button"
                       onClick={() => setSelectedTypeModal(item.type)}
-                      className="text-[11px] text-[#dfb25a] hover:underline flex items-center gap-1 font-semibold"
+                      className="text-[11px] text-brand-accent hover:underline flex items-center gap-1 font-semibold"
                     >
                       <HelpCircle className="w-3 h-3" /> Wat is dit?
                     </button>
@@ -250,7 +250,7 @@ export function NaamTester({
                           onClick={() => onUpdateName(item.id, { type: typeKey })}
                           className={`text-left p-2 rounded-lg text-xs font-medium transition border flex items-center gap-1.5 ${
                             isSelected
-                              ? "bg-[#dfb25a]/15 border-[#dfb25a] text-[#dfb25a] font-bold"
+                              ? "bg-brand-soft border-[var(--brand-primary-start)] text-brand-accent font-bold"
                               : "bg-black/5 dark:bg-white/5 border-transparent hover:border-black/15 dark:hover:border-white/15 opacity-80"
                           }`}
                         >
@@ -372,7 +372,7 @@ export function NaamTester({
                               const newChecks = { ...item.checks, [chk.key]: e.target.checked };
                               onUpdateName(item.id, { checks: newChecks });
                             }}
-                            className="mt-0.5 rounded text-[#dfb25a] focus:ring-0"
+                            className="mt-0.5 rounded text-brand-accent focus:ring-0"
                           />
                           <div className="flex-1">
                             <div className="flex items-center gap-1 font-semibold leading-tight">
@@ -418,7 +418,7 @@ export function NaamTester({
       {/* Uitleg Modal voor Naamtypes */}
       {selectedTypeModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[var(--section-bg)] border border-[#dfb25a]/40 max-w-lg w-full rounded-2xl p-6 space-y-4 shadow-2xl animate-in zoom-in-95">
+          <div className="bg-[var(--section-bg)] border border-brand-soft max-w-lg w-full rounded-2xl p-6 space-y-4 shadow-2xl animate-in zoom-in-95">
             <div className="flex justify-between items-center pb-2 border-b border-white/10">
               <div className="flex items-center gap-2 text-base font-extrabold text-[var(--text)]">
                 <span className="text-xl">{nameTypesMeta[selectedTypeModal].icon}</span>
@@ -434,7 +434,7 @@ export function NaamTester({
 
             <div className="space-y-3 text-xs leading-relaxed text-[var(--text)]/90">
               <div>
-                <strong className="text-[#dfb25a] block mb-0.5">Wat is het?</strong>
+                <strong className="text-brand-accent block mb-0.5">Wat is het?</strong>
                 <p>{nameTypesMeta[selectedTypeModal].short}</p>
               </div>
 

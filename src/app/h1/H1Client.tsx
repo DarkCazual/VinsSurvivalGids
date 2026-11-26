@@ -64,6 +64,8 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
   useEffect(() => {
     if (!userId) return;
     try {
+      localStorage.setItem("vsg_active_user_id", userId);
+      window.dispatchEvent(new Event("vsg_brand_style_changed"));
       const storageKey = `vsg_h1_data_${userId}`;
       const saved = localStorage.getItem(storageKey);
       if (saved) {
@@ -125,15 +127,15 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
 
           <div className="flex items-center gap-3">
             {savedStatus && (
-              <span className="text-xs font-bold text-emerald-500 animate-pulse">
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 animate-pulse">
                 {savedStatus}
               </span>
             )}
             <button
               onClick={handleSaveAll}
-              className="text-xs px-3 py-1.5 rounded-lg bg-[var(--section-bg)] border border-black/10 dark:border-white/10 font-bold hover:border-[#dfb25a] transition flex items-center gap-1.5 shadow-sm"
+              className="text-xs px-3 py-1.5 rounded-lg bg-[var(--section-bg)] border border-black/10 dark:border-white/10 font-bold hover:border-[var(--brand-primary-start)] transition flex items-center gap-1.5 shadow-sm"
             >
-              <Save className="w-3.5 h-3.5 text-[#dfb25a]" /> Opslaan
+              <Save className="w-3.5 h-3.5 text-brand-accent" /> Opslaan
             </button>
             <ThemeToggle />
           </div>
@@ -143,13 +145,13 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
       {/* Hero Banner & Tab Navigatie */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4">
         <div className="mb-6">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#dfb25a] mb-1">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-accent mb-1">
             <Trophy className="w-4 h-4" /> Fundament van je onderneming
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-gradient-brand">
             Hoofdstuk 1: Het Denkwerk
           </h1>
-          <p className="text-sm opacity-75 mt-1 max-w-2xl">
+          <p className="text-sm opacity-80 mt-1 max-w-2xl">
             Bouw je idee om tot een ijzersterk fundament. Maak kennis met je ideale klant via de interactieve Persona Studio en formuleer een onweerstaanbare missie.
           </p>
         </div>
@@ -160,8 +162,8 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
             onClick={() => setActiveTab("idee")}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition ${
               activeTab === "idee"
-                ? "bg-gradient-brand text-white shadow-md"
-                : "bg-[var(--section-bg)] opacity-70 hover:opacity-100"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md"
+                : "bg-[var(--section-bg)] opacity-75 hover:opacity-100"
             }`}
           >
             <Lightbulb className="w-4 h-4" />
@@ -172,8 +174,8 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
             onClick={() => setActiveTab("persona")}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition ${
               activeTab === "persona"
-                ? "bg-gradient-brand text-white shadow-md"
-                : "bg-[var(--section-bg)] opacity-70 hover:opacity-100"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md"
+                : "bg-[var(--section-bg)] opacity-75 hover:opacity-100"
             }`}
           >
             <UserCheck className="w-4 h-4" />
@@ -184,8 +186,8 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
             onClick={() => setActiveTab("missie")}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition ${
               activeTab === "missie"
-                ? "bg-gradient-brand text-white shadow-md"
-                : "bg-[var(--section-bg)] opacity-70 hover:opacity-100"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md"
+                : "bg-[var(--section-bg)] opacity-75 hover:opacity-100"
             }`}
           >
             <Compass className="w-4 h-4" />
@@ -196,8 +198,8 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
             onClick={() => setActiveTab("dossier")}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition ${
               activeTab === "dossier"
-                ? "bg-gradient-brand text-white shadow-md"
-                : "bg-[var(--section-bg)] opacity-70 hover:opacity-100"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md"
+                : "bg-[var(--section-bg)] opacity-75 hover:opacity-100"
             }`}
           >
             <FileCheck className="w-4 h-4" />
@@ -215,7 +217,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
             <div className="bg-[var(--section-bg)] p-6 sm:p-8 rounded-2xl border border-black/5 dark:border-white/10 shadow-sm space-y-6">
               <div>
                 <h2 className="text-xl font-black text-gradient-brand flex items-center gap-2">
-                  <Lightbulb className="w-5 h-5 text-[#dfb25a]" /> Stap 1: Van vaag idee naar scherp aanbod
+                  <Lightbulb className="w-5 h-5 text-brand-accent" /> Stap 1: Van vaag idee naar scherp aanbod
                 </h2>
                 <p className="text-xs sm:text-sm opacity-75 mt-1 leading-relaxed">
                   Denk niet in termen van &ldquo;een bedrijf starten&rdquo;, maar in <strong>één concreet aanbod voor één specifieke groep mensen</strong>.
@@ -224,7 +226,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
 
               {/* Vraag 1 */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                   1. Wat ga je precies doen of verkopen? (Je kernaanbod)
                 </label>
                 <p className="text-xs opacity-70">
@@ -235,13 +237,13 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
                   value={ideeData.aanbod}
                   onChange={(e) => setIdeeData({ ...ideeData, aanbod: e.target.value })}
                   placeholder="Bijv. Vloerverwarming installeren binnen 1 dag voor particulieren..."
-                  className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3.5 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-sm"
+                  className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3.5 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-sm"
                 />
               </div>
 
               {/* Vraag 2 */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                   2. Voor wie is dit primair bedoeld?
                 </label>
                 <p className="text-xs opacity-70">
@@ -252,13 +254,13 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
                   value={ideeData.doelgroepKort}
                   onChange={(e) => setIdeeData({ ...ideeData, doelgroepKort: e.target.value })}
                   placeholder="Bijv. Jonge gezinnen die net een klushuis hebben gekocht..."
-                  className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-sm"
+                  className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-sm"
                 />
               </div>
 
               {/* Vraag 3 */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a] block">
+                <label className="text-xs font-bold uppercase tracking-wider text-brand-accent block">
                   3. Waarom jij? (Jouw oneerlijke voordeel)
                 </label>
                 <p className="text-xs opacity-70">
@@ -269,7 +271,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
                   value={ideeData.waaromJij}
                   onChange={(e) => setIdeeData({ ...ideeData, waaromJij: e.target.value })}
                   placeholder="Bijv. Ik garandeer installatie binnen 2 weken en werk 100% stofarm..."
-                  className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3.5 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-sm"
+                  className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-3.5 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-sm"
                 />
               </div>
 
@@ -277,7 +279,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("persona")}
-                  className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-brand text-white flex items-center gap-1.5 hover:opacity-90 shadow-md transition"
+                  className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-brand text-[var(--on-primary)] flex items-center gap-1.5 hover:opacity-90 shadow-md transition"
                 >
                   Naar de Persona Studio <ArrowRight className="w-4 h-4" />
                 </button>
@@ -307,7 +309,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
 
               <button
                 onClick={() => setActiveTab("missie")}
-                className="text-xs px-5 py-2.5 rounded-lg bg-gradient-brand text-white font-bold hover:opacity-90 transition flex items-center gap-1.5 shadow-sm"
+                className="text-xs px-5 py-2.5 rounded-lg bg-gradient-brand text-[var(--on-primary)] font-bold hover:opacity-90 transition flex items-center gap-1.5 shadow-sm"
               >
                 Door naar Stap 3 (Missie &amp; Belofte) <ArrowRight className="w-4 h-4" />
               </button>
@@ -321,7 +323,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
             <div className="bg-[var(--section-bg)] p-6 sm:p-8 rounded-2xl border border-black/5 dark:border-white/10 shadow-sm space-y-6">
               <div>
                 <h2 className="text-xl font-black text-gradient-brand flex items-center gap-2">
-                  <Compass className="w-5 h-5 text-[#dfb25a]" /> Stap 3: Jouw Onweerstaanbare Belofte (Mad-Libs Formule)
+                  <Compass className="w-5 h-5 text-brand-accent" /> Stap 3: Jouw Onweerstaanbare Belofte (Mad-Libs Formule)
                 </h2>
                 <p className="text-xs sm:text-sm opacity-75 mt-1 leading-relaxed">
                   Geen stoffige corporatie-teksten, maar een glasheldere belofte die direct op je website en in offertes kan worden geplaatst.
@@ -331,61 +333,61 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
               {/* Mad Libs Invulvelden */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent">
                     1. Wie help je? (Doelgroep)
                   </label>
                   <input
                     type="text"
                     value={missieData.doelgroep}
                     onChange={(e) => setMissieData({ ...missieData, doelgroep: e.target.value })}
-                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-xs"
+                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-xs"
                     placeholder="jonge gezinnen en verhuizers"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent">
                     2. Welk droomresultaat bereiken ze?
                   </label>
                   <input
                     type="text"
                     value={missieData.resultaat}
                     onChange={(e) => setMissieData({ ...missieData, resultaat: e.target.value })}
-                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-xs"
+                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-xs"
                     placeholder="een warme, energiezuinige vloer"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent">
                     3. Zelfs als... (Grootste angst / pijnpunt)
                   </label>
                   <input
                     type="text"
                     value={missieData.angst}
                     onChange={(e) => setMissieData({ ...missieData, angst: e.target.value })}
-                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-xs"
+                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-xs"
                     placeholder="ze spoed hebben en krap bij ouders wonen"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+                  <label className="text-xs font-bold uppercase tracking-wider text-brand-accent">
                     4. Door middel van... (Jouw werkwijze/aanbod)
                   </label>
                   <input
                     type="text"
                     value={missieData.oplossing}
                     onChange={(e) => setMissieData({ ...missieData, oplossing: e.target.value })}
-                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[#dfb25a] text-xs"
+                    className="w-full bg-[var(--surface)] border border-black/15 dark:border-white/20 p-2.5 rounded-xl font-medium focus:outline-none focus:border-[var(--brand-primary-start)] text-xs"
                     placeholder="onze 2-weken spoedmontage en stofarm frezen"
                   />
                 </div>
               </div>
 
               {/* Live Preview van de Samengestelde Missiezin */}
-              <div className="p-5 rounded-2xl bg-gradient-to-r from-[#dfb25a]/15 to-[#a16e38]/15 border-2 border-[#dfb25a]/40 space-y-2">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#dfb25a] flex items-center gap-1.5">
+              <div className="p-5 rounded-2xl bg-gradient-to-r from-[#dfb25a]/15 to-[#a16e38]/15 border-2 border-brand-soft space-y-2">
+                <span className="text-[10px] uppercase font-bold tracking-widest text-brand-accent flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> Jouw Officiële Elevator Pitch &amp; Hero Tekst
                 </span>
                 <p className="text-sm sm:text-base font-extrabold leading-relaxed text-white dark:text-white">
@@ -405,7 +407,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("dossier")}
-                  className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-brand text-white flex items-center gap-1.5 hover:opacity-90 shadow-md transition"
+                  className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-brand text-[var(--on-primary)] flex items-center gap-1.5 hover:opacity-90 shadow-md transition"
                 >
                   Bekijk Compleet Dossier <FileCheck className="w-4 h-4" />
                 </button>
@@ -437,15 +439,15 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
 
                 <button
                   onClick={handleSaveAll}
-                  className="px-6 py-3 rounded-xl bg-gradient-brand text-white font-extrabold text-xs shadow-lg hover:opacity-90 transition shrink-0 flex items-center gap-2"
+                  className="px-6 py-3 rounded-xl bg-gradient-brand text-[var(--on-primary)] font-extrabold text-xs shadow-lg hover:opacity-90 transition shrink-0 flex items-center gap-2"
                 >
                   <Save className="w-4 h-4" /> Alles Opslaan in Account
                 </button>
               </div>
             ) : (
-              <div className="bg-gradient-to-r from-amber-500/20 via-[#dfb25a]/15 to-amber-500/20 border-2 border-[#dfb25a]/40 p-6 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-gradient-to-r from-amber-500/20 via-[#dfb25a]/15 to-amber-500/20 border-2 border-brand-soft p-6 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-4 text-center sm:text-left">
-                  <div className="w-14 h-14 rounded-2xl bg-[#dfb25a]/30 text-[#dfb25a] flex items-center justify-center shrink-0 shadow-lg border border-[#dfb25a]/50">
+                  <div className="w-14 h-14 rounded-2xl bg-[#dfb25a]/30 text-brand-accent flex items-center justify-center shrink-0 shadow-lg border border-brand-soft">
                     <FileCheck className="w-8 h-8" />
                   </div>
                   <div>
@@ -460,7 +462,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
 
                 <button
                   onClick={handleSaveAll}
-                  className="px-6 py-3 rounded-xl bg-gradient-brand text-white font-extrabold text-xs shadow-lg hover:opacity-90 transition shrink-0 flex items-center gap-2"
+                  className="px-6 py-3 rounded-xl bg-gradient-brand text-[var(--on-primary)] font-extrabold text-xs shadow-lg hover:opacity-90 transition shrink-0 flex items-center gap-2"
                 >
                   <Save className="w-4 h-4" /> Tussentijds Opslaan
                 </button>
@@ -523,7 +525,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
               
               {/* Blok 1: Idee */}
               <div className="bg-[var(--section-bg)] p-5 rounded-2xl border border-black/5 dark:border-white/10 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-accent">
                   <Lightbulb className="w-4 h-4" /> 1. Aanbod &amp; Voordeel
                 </div>
                 <div className="text-xs space-y-2">
@@ -544,7 +546,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
 
               {/* Blok 2: Persona Samenvatting */}
               <div className="bg-[var(--section-bg)] p-5 rounded-2xl border border-black/5 dark:border-white/10 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-accent">
                   <UserCheck className="w-4 h-4" /> 2. Persona Paspoort
                 </div>
                 <div className="text-xs space-y-1.5">
@@ -561,7 +563,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
                   <div className="pt-2">
                     <button
                       onClick={() => setActiveTab("persona")}
-                      className="text-[11px] text-[#dfb25a] underline font-bold"
+                      className="text-[11px] text-brand-accent underline font-bold"
                     >
                       Bekijk / Ontwerp Klantpaspoort →
                     </button>
@@ -571,7 +573,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
 
               {/* Blok 3: Missie Pitch */}
               <div className="bg-[var(--section-bg)] p-5 rounded-2xl border border-black/5 dark:border-white/10 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#dfb25a]">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-accent">
                   <Compass className="w-4 h-4" /> 3. De Belofte
                 </div>
                 <p className="text-xs italic leading-relaxed opacity-90">

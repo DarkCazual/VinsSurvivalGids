@@ -165,14 +165,14 @@ Opdracht:
       {/* Paspoort Header met Knoppen */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[var(--section-bg)] p-4 rounded-xl border border-black/5 dark:border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center text-white shadow-md">
+          <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center text-[var(--on-primary)] shadow-md">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
             <h3 className="font-extrabold text-lg text-gradient-brand">
               Officieel Klantenpaspoort
             </h3>
-            <p className="text-xs opacity-70">
+            <p className="text-xs opacity-75">
               Gevalideerd profiel voor jouw marketing en verkoopstrategie
             </p>
           </div>
@@ -193,7 +193,7 @@ Opdracht:
             className={`text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition shadow-sm ${
               copied
                 ? "bg-emerald-600 text-white"
-                : "bg-gradient-brand text-white hover:opacity-90"
+                : "bg-gradient-brand text-[var(--on-primary)] hover:brightness-105"
             }`}
           >
             {copied ? (
@@ -217,19 +217,19 @@ Opdracht:
       </div>
 
       {/* HET PASPOORT DOCUMENT (Visueel fysiek paspoort design) */}
-      <div className="relative rounded-3xl overflow-hidden border-2 border-[#dfb25a]/60 shadow-2xl bg-gradient-to-br from-[#1e1008] via-[#2a170c] to-[#120803] text-white p-6 sm:p-10 font-sans">
+      <div className="relative rounded-3xl overflow-hidden border-2 border-[var(--brand-primary-start)]/60 shadow-2xl bg-gradient-to-br from-[#1e1008] via-[#2a170c] to-[#120803] text-white p-6 sm:p-10 font-sans">
         
         {/* Subtiel watermerk / achtergrond patroon */}
         <div className="absolute inset-0 opacity-5 pointer-events-none bg-[radial-gradient(#dfb25a_1px,transparent_1px)] [background-size:16px_16px]" />
         
         {/* Gouden sierrand & paspoort header */}
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-[#dfb25a]/30 gap-4">
+        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-brand-soft gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full border-2 border-[#dfb25a] flex items-center justify-center bg-[#dfb25a]/10">
-              <Sparkles className="w-6 h-6 text-[#dfb25a]" />
+            <div className="w-12 h-12 rounded-full border-2 border-[var(--brand-primary-start)] flex items-center justify-center bg-brand-soft">
+              <Sparkles className="w-6 h-6 text-brand-accent" />
             </div>
             <div>
-              <span className="text-[10px] tracking-[0.25em] uppercase text-[#dfb25a] font-bold block">
+              <span className="text-[10px] tracking-[0.25em] uppercase text-brand-accent font-bold block">
                 Vin&apos;s Survival Gids • Doelgroep Paspoort
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-white tracking-wide">
@@ -242,7 +242,7 @@ Opdracht:
             <span className="text-[10px] uppercase font-mono tracking-widest text-white/50">
               Document No.
             </span>
-            <span className="text-sm font-mono font-bold text-[#dfb25a]">
+            <span className="text-sm font-mono font-bold text-brand-accent">
               VSG-2026-{persona.gender === "man" ? "M" : persona.gender === "vrouw" ? "V" : "X"}{persona.ageGroup ? persona.ageGroup.replace("+", "") : "00"}-{(persona.name || "KLANT").slice(0, 3).toUpperCase()}
             </span>
           </div>
@@ -270,7 +270,7 @@ Opdracht:
               <span className="text-lg font-black text-white block">
                 {persona.name}
               </span>
-              <span className="text-xs text-[#dfb25a] font-medium block">
+              <span className="text-xs text-brand-accent font-medium block">
                 {ageLabels[persona.ageGroup]}
               </span>
             </div>
@@ -278,15 +278,15 @@ Opdracht:
             {/* Quick badges */}
             <div className="mt-4 w-full flex flex-col gap-2">
               <div className="flex items-center gap-2 p-2 rounded-lg bg-white/5 border border-white/10 text-xs">
-                <Briefcase className="w-4 h-4 text-[#dfb25a] shrink-0" />
+                <Briefcase className="w-4 h-4 text-brand-accent shrink-0" />
                 <span className="truncate">{jobLabels[persona.jobSector]}</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-white/5 border border-white/10 text-xs">
-                <Home className="w-4 h-4 text-[#dfb25a] shrink-0" />
+                <Home className="w-4 h-4 text-brand-accent shrink-0" />
                 <span className="truncate">{housingLabels[persona.housing]}</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-white/5 border border-white/10 text-xs">
-                <Heart className="w-4 h-4 text-[#dfb25a] shrink-0" />
+                <Heart className="w-4 h-4 text-brand-accent shrink-0" />
                 <span className="truncate">{familyLabels[persona.familySituation]}</span>
               </div>
             </div>
@@ -309,7 +309,7 @@ Opdracht:
 
             {/* 2. De Echte Praktijksituatie (Jouw specifieke context) */}
             <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2">
-              <span className="text-xs font-bold text-[#dfb25a] tracking-wider uppercase block">
+              <span className="text-xs font-bold text-brand-accent tracking-wider uppercase block">
                 De Concrete Situatie &amp; Pijnpunt
               </span>
               <p className="text-sm text-white/90 italic leading-relaxed">
@@ -319,7 +319,7 @@ Opdracht:
 
             {/* 3. Waar bevindt deze persona zich online? */}
             <div className="space-y-3">
-              <span className="text-xs font-bold text-[#dfb25a] tracking-wider uppercase flex items-center gap-1.5">
+              <span className="text-xs font-bold text-brand-accent tracking-wider uppercase flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5" />
                 Online Hangouts &amp; Slimme Tools
               </span>
@@ -330,13 +330,13 @@ Opdracht:
                   return (
                     <div
                       key={plat}
-                      className="p-3 rounded-xl bg-black/40 border border-white/10 hover:border-[#dfb25a]/40 transition text-xs space-y-1"
+                      className="p-3 rounded-xl bg-black/40 border border-white/10 hover:border-[var(--brand-primary-start)]/40 transition text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-extrabold text-white capitalize">
                           {plat}
                         </span>
-                        <span className="text-[10px] text-[#dfb25a] font-mono px-1.5 py-0.5 rounded bg-[#dfb25a]/10">
+                        <span className="text-[10px] text-brand-accent font-mono px-1.5 py-0.5 rounded bg-brand-soft">
                           Aanrader
                         </span>
                       </div>
@@ -395,8 +395,8 @@ Opdracht:
         </div>
 
         {/* Machine-Readable Zone (MRZ) Paspoort strook onderaan */}
-        <div className="relative z-10 mt-8 pt-4 border-t border-[#dfb25a]/30">
-          <div className="font-mono text-[10px] sm:text-xs text-[#dfb25a]/70 tracking-[0.2em] overflow-x-auto whitespace-nowrap select-all leading-relaxed">
+        <div className="relative z-10 mt-8 pt-4 border-t border-brand-soft">
+          <div className="font-mono text-[10px] sm:text-xs text-brand-accent/70 tracking-[0.2em] overflow-x-auto whitespace-nowrap select-all leading-relaxed">
             {`P<NLD<${persona.name.toUpperCase().replace(/[^A-Z]/g, '<')}${'<'.repeat(30)}`.slice(0, 44)}<br />
             {`VSG20269984NLD${persona.ageGroup.replace('+', '')}${persona.gender === 'man' ? 'M' : 'F'}${'<'.repeat(30)}9`.slice(0, 44)}
           </div>

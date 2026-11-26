@@ -234,6 +234,38 @@ export function hasVibratingContrast(hex1: string, hex2: string): boolean {
   return isHighSat && isSimilarLightness;
 }
 
+// Zorgt ervoor dat een merkkleur altijd minimaal 4.5:1 contrast heeft op de gegeven achtergrond (voor leesbare tekst/labels)
+export function getReadableBrandColor(
+  brandHex: string,
+  bgHex: string,
+  minContrast: number = 4.5
+): string {
+  if (getContrastRatio(brandHex, bgHex) >= minContrast) {
+    return brandHex;
+  }
+
+  const bgLum = getLuminance(hexToRgb(bgHex));
+  const isBgLight = bgLum > 0.4;
+  const hsl = hexToHsl(brandHex);
+
+  // Pas de lichtheid stapsgewijs aan richting donker (op lichte achtergrond) of licht (op donkere achtergrond)
+  for (let step = 4; step <= 85; step += 4) {
+    const nextL = isBgLight
+      ? Math.max(8, hsl.l - step)
+      : Math.min(92, hsl.l + step);
+    const candidate = hslToHex({
+      h: hsl.h,
+      s: Math.min(hsl.s, isBgLight ? 80 : 85),
+      l: nextL,
+    });
+    if (getContrastRatio(candidate, bgHex) >= minContrast) {
+      return candidate;
+    }
+  }
+
+  return isBgLight ? "#1A0F08" : "#FDF9F1";
+}
+
 // Berekent de beste tekstkleur (zwart- of wit-vervanger) volgens WCAG 2.1 (Sectie 5.4)
 export function getBestTextColor(
   bgHex: string,

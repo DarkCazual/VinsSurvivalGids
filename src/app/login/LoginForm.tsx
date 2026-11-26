@@ -14,15 +14,17 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const supabase = createClient();
 
-  // Verwijder legacy unscoped testdata zodat nieuwe accounts altijd schoon starten
+  // Verwijder legacy unscoped testdata en actieve huisstijl-koppeling zodat de inlogpagina altijd schoon is
   useEffect(() => {
     try {
+      localStorage.removeItem("vsg_active_user_id");
       localStorage.removeItem("vsg_h1_data");
       localStorage.removeItem("vsg_h2_data");
       localStorage.removeItem("vsg_brand_name");
       localStorage.removeItem("vsg_h1_data_gast-gebruiker");
       localStorage.removeItem("vsg_h2_data_gast-gebruiker");
       localStorage.removeItem("vsg_brand_name_gast-gebruiker");
+      window.dispatchEvent(new Event("vsg_brand_style_changed"));
     } catch (e) {}
   }, []);
 
@@ -46,19 +48,31 @@ export function LoginForm() {
     }
   }, [searchParams]);
 
+  const formatNetworkError = (msg?: string) => {
+    if (!msg || msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("fetch")) {
+      return "Kan geen verbinding maken met de inlogserver (Supabase). Controleer in het Supabase Dashboard of het project niet gepauzeerd is.";
+    }
+    return msg;
+  };
+
   // Google Inloggen
   const handleGoogleLogin = async () => {
     setLoading(true);
     setMessage(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
 
-    if (error) {
-      setMessage({ text: `Google login: ${error.message}`, type: "error" });
+      if (error) {
+        setMessage({ text: `Google login: ${formatNetworkError(error.message)}`, type: "error" });
+        setLoading(false);
+      }
+    } catch (err: any) {
+      setMessage({ text: formatNetworkError(err?.message), type: "error" });
       setLoading(false);
     }
   };
@@ -71,23 +85,28 @@ export function LoginForm() {
     setLoading(true);
     setMessage(null);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error) {
-      if (error.message.includes("Invalid login credentials")) {
-        setMessage({ text: "Onjuist e-mailadres of wachtwoord.", type: "error" });
-      } else if (error.message.includes("Email not confirmed")) {
-        setMessage({ text: "Dit account is nog niet geactiveerd via de e-mailbevestiging.", type: "error" });
+      if (error) {
+        if (error.message.includes("Invalid login credentials")) {
+          setMessage({ text: "Onjuist e-mailadres of wachtwoord.", type: "error" });
+        } else if (error.message.includes("Email not confirmed")) {
+          setMessage({ text: "Dit account is nog niet geactiveerd via de e-mailbevestiging.", type: "error" });
+        } else {
+          setMessage({ text: formatNetworkError(error.message), type: "error" });
+        }
+        setLoading(false);
       } else {
-        setMessage({ text: error.message, type: "error" });
+        setMessage({ text: "Succesvol ingelogd! Je wordt doorgestuurd...", type: "success" });
+        window.location.href = "/dashboard";
       }
+    } catch (err: any) {
+      setMessage({ text: formatNetworkError(err?.message), type: "error" });
       setLoading(false);
-    } else {
-      setMessage({ text: "Succesvol ingelogd! Je wordt doorgestuurd...", type: "success" });
-      window.location.href = "/dashboard";
     }
   };
 
@@ -99,36 +118,41 @@ export function LoginForm() {
     setLoading(true);
     setMessage(null);
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (error) {
-      if (error.message.includes("User already registered")) {
-        setMessage({ text: "Er bestaat al een account met dit e-mailadres. Kies 'Inloggen'.", type: "error" });
-      } else if (error.message.includes("Password should be")) {
-        setMessage({ text: "Wachtwoord moet minimaal 6 tekens lang zijn.", type: "error" });
-      } else if (error.message.includes("rate limit")) {
-        setMessage({
-          text: "E-maillimiet van de e-maildienst tijdelijk bereikt. Vraag de beheerder of schakel 'Confirm email' uit in Supabase.",
-          type: "error",
-        });
-      } else {
-        setMessage({ text: error.message, type: "error" });
-      }
-      setLoading(false);
-    } else if (data.session) {
-      setMessage({ text: "Account aangemaakt! Je wordt doorgestuurd...", type: "success" });
-      window.location.href = "/dashboard";
-    } else {
-      setMessage({
-        text: "Account aangemaakt! Als e-mailbevestiging aanstaat, controleer je inbox om te activeren.",
-        type: "success",
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
       });
+
+      if (error) {
+        if (error.message.includes("User already registered")) {
+          setMessage({ text: "Er bestaat al een account met dit e-mailadres. Kies 'Inloggen'.", type: "error" });
+        } else if (error.message.includes("Password should be")) {
+          setMessage({ text: "Wachtwoord moet minimaal 6 tekens lang zijn.", type: "error" });
+        } else if (error.message.includes("rate limit")) {
+          setMessage({
+            text: "E-maillimiet van de e-maildienst tijdelijk bereikt. Vraag de beheerder of schakel 'Confirm email' uit in Supabase.",
+            type: "error",
+          });
+        } else {
+          setMessage({ text: formatNetworkError(error.message), type: "error" });
+        }
+        setLoading(false);
+      } else if (data.session) {
+        setMessage({ text: "Account aangemaakt! Je wordt doorgestuurd...", type: "success" });
+        window.location.href = "/dashboard";
+      } else {
+        setMessage({
+          text: "Account aangemaakt! Als e-mailbevestiging aanstaat, controleer je inbox om te activeren.",
+          type: "success",
+        });
+        setLoading(false);
+      }
+    } catch (err: any) {
+      setMessage({ text: formatNetworkError(err?.message), type: "error" });
       setLoading(false);
     }
   };
@@ -141,27 +165,31 @@ export function LoginForm() {
     setLoading(true);
     setMessage(null);
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (error) {
-      if (error.message.includes("rate limit")) {
-        setMessage({
-          text: "Het e-maillimiet van de gratis e-maildienst is tijdelijk bereikt (max 3-4 per uur). Tip: Log in met een wachtwoord of gebruik Google login.",
-          type: "error",
-        });
-      } else {
-        setMessage({ text: error.message, type: "error" });
-      }
-    } else {
-      setMessage({
-        text: "Check je e-mail voor de inloglink! Tip: Open de link in déze browser om inlogconflicten te voorkomen.",
-        type: "success",
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
       });
+
+      if (error) {
+        if (error.message.includes("rate limit")) {
+          setMessage({
+            text: "Het e-maillimiet van de gratis e-maildienst is tijdelijk bereikt (max 3-4 per uur). Tip: Log in met een wachtwoord of gebruik Google login.",
+            type: "error",
+          });
+        } else {
+          setMessage({ text: formatNetworkError(error.message), type: "error" });
+        }
+      } else {
+        setMessage({
+          text: "Check je e-mail voor de inloglink! Tip: Open de link in déze browser om inlogconflicten te voorkomen.",
+          type: "success",
+        });
+      }
+    } catch (err: any) {
+      setMessage({ text: formatNetworkError(err?.message), type: "error" });
     }
     setLoading(false);
   };
@@ -199,7 +227,7 @@ export function LoginForm() {
 
       <div className="relative flex items-center py-2">
         <div className="flex-grow border-t border-black/10 dark:border-white/10"></div>
-        <span className="flex-shrink-0 mx-3 text-gray-500 text-[11px] uppercase tracking-wider">Of met e-mail</span>
+        <span className="flex-shrink-0 mx-3 opacity-60 text-[11px] font-semibold uppercase tracking-wider">Of met e-mail</span>
         <div className="flex-grow border-t border-black/10 dark:border-white/10"></div>
       </div>
 
@@ -239,7 +267,7 @@ export function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[#dfb25a] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
             />
           </div>
 
@@ -251,7 +279,7 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[#dfb25a] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
             />
           </div>
 
@@ -276,7 +304,7 @@ export function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[#dfb25a] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
             />
           </div>
 
@@ -289,7 +317,7 @@ export function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={6}
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[#dfb25a] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
             />
           </div>
 
@@ -314,7 +342,7 @@ export function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[#dfb25a] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
             />
           </div>
 

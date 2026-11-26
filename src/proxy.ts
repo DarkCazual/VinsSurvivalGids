@@ -22,6 +22,21 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(callbackUrl)
   }
 
+  // Publieke routes (/ en /login) hebben geen Supabase sessie-check in de proxy nodig.
+  // Dit voorkomt trage paginalading en trage knoppen ('Inloggen' / 'Start jouw plan').
+  if (pathname === '/' || pathname === '/login') {
+    return NextResponse.next({ request })
+  }
+
+  // Sla de netwerkcall naar Supabase over als er helemaal geen Supabase auth-cookies aanwezig zijn
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-'))
+
+  if (!hasSupabaseCookie) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -48,7 +63,11 @@ export async function proxy(request: NextRequest) {
   )
 
   // Houd auth sessies actief en ververs verlopen tokens indien nodig
-  await supabase.auth.getUser()
+  try {
+    await supabase.auth.getUser()
+  } catch (err) {
+    console.error('Proxy auth refresh mislukt:', err)
+  }
 
   return supabaseResponse
 }

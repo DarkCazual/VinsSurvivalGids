@@ -292,7 +292,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
             </Link>
             <div className="h-4 w-px bg-black/10 dark:bg-white/10" />
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[var(--brand-primary-start,#dfb25a)] block">
+              <span className="text-[10px] font-black uppercase tracking-wider text-brand-accent block">
                 Hoofdstuk 3
               </span>
               <h1 className="font-extrabold text-sm sm:text-base tracking-tight leading-none">
@@ -303,8 +303,8 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
 
           <div className="flex items-center gap-2 sm:gap-2.5">
             {h3Data.companyName && (
-              <span className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--brand-primary-start,#dfb25a)]/15 text-[var(--brand-primary-start,#dfb25a)] text-xs font-black border border-[var(--brand-primary-start,#dfb25a)]/30 shadow-xs">
-                <Crown className="w-3.5 h-3.5 text-[var(--brand-primary-start,#dfb25a)]" />
+              <span className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-soft text-brand-accent text-xs font-extrabold border border-brand-soft shadow-xs">
+                <Crown className="w-3.5 h-3.5" />
                 {h3Data.companyName}
               </span>
             )}

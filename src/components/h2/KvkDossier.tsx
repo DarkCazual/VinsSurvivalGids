@@ -59,8 +59,8 @@ Checklist:
       
       {/* Introductie Header */}
       <div className="bg-[var(--section-bg)] p-6 sm:p-7 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#dfb25a] uppercase tracking-wider mb-1.5">
-          <FileCheck className="w-4 h-4 text-[#dfb25a]" /> Hoofdstuk 2 • Stap 2
+        <div className="flex items-center gap-2 text-xs font-bold text-brand-accent uppercase tracking-wider mb-1.5">
+          <FileCheck className="w-4 h-4 text-brand-accent" /> Hoofdstuk 2 • Stap 2
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-[var(--text)] tracking-tight">
           Het KvK Inschrijf-Spiekbriefje &amp; Checklist
@@ -78,7 +78,7 @@ Checklist:
         <div className="lg:col-span-1 bg-[var(--section-bg)] p-6 rounded-2xl border border-black/10 dark:border-white/10 space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text)]">
-              <Calendar className="w-4 h-4 text-[#dfb25a]" />
+              <Calendar className="w-4 h-4 text-brand-accent" />
               <span>Stappenplan voor je afspraak</span>
             </div>
 
@@ -90,7 +90,7 @@ Checklist:
                   type="checkbox"
                   checked={checklist.idProofReady}
                   onChange={(e) => onUpdateChecklist("idProofReady", e.target.checked)}
-                  className="mt-0.5 rounded text-[#dfb25a]"
+                  className="mt-0.5 rounded text-brand-accent"
                 />
                 <div className="flex-1">
                   <div className="font-bold">Geldig paspoort of ID-kaart klaarliggen</div>
@@ -108,7 +108,7 @@ Checklist:
                   <CheckCircle2 className={`w-4 h-4 ${winningName ? "text-emerald-400" : "opacity-40"}`} />
                   <div>
                     <span className="font-bold">Bedrijfsnaam gekozen</span>
-                    {winningName && <div className="text-[11px] text-[#dfb25a] font-black">{winningName}</div>}
+                    {winningName && <div className="text-[11px] text-brand-accent font-black">{winningName}</div>}
                   </div>
                 </div>
               </div>
@@ -137,7 +137,7 @@ Checklist:
                   type="checkbox"
                   checked={checklist.appointmentBooked}
                   onChange={(e) => onUpdateChecklist("appointmentBooked", e.target.checked)}
-                  className="mt-0.5 rounded text-[#dfb25a]"
+                  className="mt-0.5 rounded text-brand-accent"
                 />
                 <div className="flex-1">
                   <div className="font-bold">Afspraak geboekt bij KvK kantoor</div>
@@ -164,7 +164,7 @@ Checklist:
         {/* Kolom 2 & 3: Het Officiële Spiekbriefje Document (A4 look) */}
         <div className="lg:col-span-2 flex flex-col justify-between">
           
-          <div className="bg-gradient-to-b from-[#1c1208] to-[#110a05] text-[#f7d57f] border-2 border-[#dfb25a]/50 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden font-sans space-y-6">
+          <div className="bg-gradient-to-b from-[#1c1208] to-[#110a05] text-[#f7d57f] border-2 border-brand-soft rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden font-sans space-y-6">
             
             {/* Achtergrond watermerk effect */}
             <div className="absolute right-4 bottom-4 opacity-5 pointer-events-none select-none text-9xl font-black">
@@ -172,14 +172,14 @@ Checklist:
             </div>
 
             {/* Document Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-5 border-b border-[#dfb25a]/30 gap-3">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-5 border-b border-brand-soft gap-3">
               <div>
                 <span className="text-[10px] font-mono tracking-widest text-emerald-400 uppercase">
                   ● Officieel Inschrijf-Dossier
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
                   <span>{winningName || "Nog geen winnende naam gekozen"}</span>
-                  {winningName && <Crown className="w-5 h-5 text-[#dfb25a] fill-[#dfb25a]" />}
+                  {winningName && <Crown className="w-5 h-5 text-brand-accent fill-[#dfb25a]" />}
                 </h3>
               </div>
 
@@ -192,36 +192,36 @@ Checklist:
             {/* Raster met de kerngegevens */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               
-              <div className="p-3.5 rounded-xl bg-black/40 border border-[#dfb25a]/20 space-y-1">
+              <div className="p-3.5 rounded-xl bg-black/40 border border-brand-soft space-y-1">
                 <span className="text-[10px] uppercase font-bold text-white/50 flex items-center gap-1">
-                  <Scale className="w-3 h-3 text-[#dfb25a]" /> Gekozen Rechtsvorm
+                  <Scale className="w-3 h-3 text-brand-accent" /> Gekozen Rechtsvorm
                 </span>
                 <div className="text-sm font-extrabold text-white capitalize">
                   {legalForm === "eenmanszaak" ? "Eenmanszaak" : legalForm === "vof" ? "VOF (Vennootschap onder firma)" : "Besloten Vennootschap (BV)"}
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-black/40 border border-[#dfb25a]/20 space-y-1">
+              <div className="p-3.5 rounded-xl bg-black/40 border border-brand-soft space-y-1">
                 <span className="text-[10px] uppercase font-bold text-white/50 flex items-center gap-1">
-                  <Percent className="w-3 h-3 text-[#dfb25a]" /> Btw &amp; KOR-Status
+                  <Percent className="w-3 h-3 text-brand-accent" /> Btw &amp; KOR-Status
                 </span>
                 <div className="text-sm font-extrabold text-white">
                   {korChoice === "ja" ? "Deelnemen aan KOR (vrijgesteld)" : korChoice === "nee" ? "Geen KOR (reguliere 21% btw)" : "Nader te bepalen met boekhouder"}
                 </div>
               </div>
 
-              <div className="sm:col-span-2 p-3.5 rounded-xl bg-black/40 border border-[#dfb25a]/20 space-y-1">
+              <div className="sm:col-span-2 p-3.5 rounded-xl bg-black/40 border border-brand-soft space-y-1">
                 <span className="text-[10px] uppercase font-bold text-white/50 flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[#dfb25a]" /> Vestigingsadres
+                  <MapPin className="w-3 h-3 text-brand-accent" /> Vestigingsadres
                 </span>
                 <div className="text-sm font-bold text-white">
                   {businessAddress || postalCity ? `${businessAddress || ""}, ${postalCity || ""}` : "Nog geen vestigingsadres ingevuld"}
                 </div>
               </div>
 
-              <div className="sm:col-span-2 p-4 rounded-xl bg-black/40 border border-[#dfb25a]/20 space-y-1.5">
+              <div className="sm:col-span-2 p-4 rounded-xl bg-black/40 border border-brand-soft space-y-1.5">
                 <span className="text-[10px] uppercase font-bold text-white/50 flex items-center gap-1">
-                  <FileText className="w-3 h-3 text-[#dfb25a]" /> Activiteitenomschrijving (voor SBI-code)
+                  <FileText className="w-3 h-3 text-brand-accent" /> Activiteitenomschrijving (voor SBI-code)
                 </span>
                 <p className="text-xs leading-relaxed text-white/90 italic">
                   {activitiesDescription ? `“${activitiesDescription}”` : "Vul hier jouw activiteitenomschrijving in bij het vorige tabblad."}
@@ -231,11 +231,11 @@ Checklist:
             </div>
 
             {/* Footer advies van Vincent */}
-            <div className="pt-3 border-t border-[#dfb25a]/20 flex items-center justify-between text-[11px] text-white/70">
+            <div className="pt-3 border-t border-brand-soft flex items-center justify-between text-[11px] text-white/70">
               <span className="italic">
                 💡 Neem je legitimatiebewijs mee en betaal de eenmalige €80 inschrijfkosten per pin.
               </span>
-              <span className="font-bold text-[#dfb25a]">
+              <span className="font-bold text-brand-accent">
                 Veel succes! 🚀
               </span>
             </div>
@@ -247,18 +247,18 @@ Checklist:
             <button
               type="button"
               onClick={handleCopyDossier}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-[var(--section-bg)] border border-black/15 dark:border-white/15 hover:border-[#dfb25a] font-bold text-xs flex items-center justify-center gap-2 transition"
+              className="flex-1 py-2.5 px-4 rounded-xl bg-[var(--section-bg)] border border-black/15 dark:border-white/15 hover:border-[var(--brand-primary-start)] font-bold text-xs flex items-center justify-center gap-2 transition"
             >
-              <Copy className="w-4 h-4 text-[#dfb25a]" />
+              <Copy className="w-4 h-4 text-brand-accent" />
               <span>{copied ? "Gekopieerd naar klembord! ✓" : "Kopieer als tekst"}</span>
             </button>
 
             <button
               type="button"
               onClick={handlePrint}
-              className="py-2.5 px-5 rounded-xl bg-[var(--section-bg)] border border-black/15 dark:border-white/15 hover:border-[#dfb25a] font-bold text-xs flex items-center justify-center gap-2 transition"
+              className="py-2.5 px-5 rounded-xl bg-[var(--section-bg)] border border-black/15 dark:border-white/15 hover:border-[var(--brand-primary-start)] font-bold text-xs flex items-center justify-center gap-2 transition"
             >
-              <Printer className="w-4 h-4 text-[#dfb25a]" />
+              <Printer className="w-4 h-4 text-brand-accent" />
               <span>Print spiekbriefje</span>
             </button>
           </div>
