@@ -619,7 +619,7 @@ export function LogoGenerator({
                   className={`w-full py-2 rounded-xl text-xs font-black uppercase tracking-wider transition shadow-sm ${
                     isSelected
                       ? "bg-emerald-500 text-white"
-                      : "bg-gradient-to-r from-[var(--brand-primary-start,#dfb25a)] to-[var(--brand-primary-end,#a16e38)] text-[var(--on-primary,#000000)] hover:brightness-105"
+                      : "bg-gradient-brand text-[var(--on-primary)] hover:brightness-105"
                   }`}
                 >
                   {isSelected ? "Gekozen Type ✓" : "Dit type kies ik"}
@@ -672,7 +672,7 @@ export function LogoGenerator({
                   handleSelect(zoomType);
                   setZoomType(null);
                 }}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-start,#dfb25a)] to-[var(--brand-primary-end,#a16e38)] text-[var(--on-primary,#000000)] text-xs font-black uppercase tracking-wider shadow-md"
+                className="px-5 py-2 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black uppercase tracking-wider shadow-md"
               >
                 Dit Type Kiezen
               </button>
@@ -697,7 +697,7 @@ export function LogoGenerator({
           disabled={!data.selectedLogoType}
           className={`w-full sm:w-auto px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg ${
             data.selectedLogoType
-              ? "bg-gradient-to-r from-[var(--brand-primary-start,#dfb25a)] to-[var(--brand-primary-end,#a16e38)] text-[var(--on-primary,#000000)] hover:brightness-110"
+              ? "bg-gradient-brand text-[var(--on-primary)] hover:brightness-110"
               : "bg-black/10 dark:bg-white/10 opacity-50 cursor-not-allowed text-[var(--text)]"
           }`}
         >

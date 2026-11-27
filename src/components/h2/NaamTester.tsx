@@ -401,7 +401,7 @@ export function NaamTester({
                     !hasName
                       ? "opacity-30 cursor-not-allowed bg-black/10 dark:bg-white/10"
                       : isWinner
-                      ? "bg-gradient-to-r from-[#dfb25a] to-[#f7d57f] text-black ring-2 ring-[#dfb25a]"
+                      ? "bg-gradient-brand text-[var(--on-primary)] ring-2 ring-[#dfb25a]"
                       : "bg-[var(--surface)] hover:bg-[#dfb25a] hover:text-black border border-black/15 dark:border-white/15"
                   }`}
                 >

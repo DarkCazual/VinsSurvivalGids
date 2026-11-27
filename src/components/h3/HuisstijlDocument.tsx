@@ -212,7 +212,7 @@ DE 5 GOUDEN VRAGEN:
             className={`px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 shrink-0 ${
               isStyleLive
                 ? "bg-black/10 dark:bg-white/10 hover:bg-black/20 text-[var(--text)] border border-black/15 dark:border-white/15"
-                : "bg-gradient-to-r from-[var(--brand-primary-start,#dfb25a)] to-[var(--brand-primary-end,#f7d57f)] hover:brightness-110 text-[var(--on-primary,#000000)] shadow-lg scale-105"
+                : "bg-gradient-brand hover:brightness-110 text-[var(--on-primary)] shadow-lg scale-105"
             }`}
           >
             {isStyleLive ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -264,7 +264,7 @@ DE 5 GOUDEN VRAGEN:
           <button
             type="button"
             onClick={handlePrint}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-start,#dfb25a)] to-[var(--brand-primary-end,#f7d57f)] hover:brightness-105 text-[var(--on-primary,#000000)] text-xs font-black shadow-md transition-all flex items-center gap-2"
+            className="px-4 py-2 rounded-xl bg-gradient-brand hover:brightness-105 text-[var(--on-primary)] text-xs font-black shadow-md transition-all flex items-center gap-2"
           >
             <Printer className="w-4 h-4" />
             <span>Download als PDF / Print</span>

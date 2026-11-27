@@ -234,6 +234,49 @@ export function hasVibratingContrast(hex1: string, hex2: string): boolean {
   return isHighSat && isSimilarLightness;
 }
 
+// Mengt twee HEX-kleuren lineair (weight1 tussen 0 en 1) zodat we exacte achtergrondkleuren kunnen doorrekenen
+export function mixHex(hex1: string, hex2: string, weight1: number = 0.5): string {
+  const c1 = hexToRgb(hex1);
+  const c2 = hexToRgb(hex2);
+  const w1 = Math.max(0, Math.min(1, weight1));
+  const w2 = 1 - w1;
+  return rgbToHex({
+    r: c1.r * w1 + c2.r * w2,
+    g: c1.g * w1 + c2.g * w2,
+    b: c1.b * w1 + c2.b * w2,
+  });
+}
+
+// Zorgt ervoor dat een knopkleur (solid) duidelijk zichtbaar blijft tegen de kaartachtergrond (vooral in dark mode)
+export function getVisibleButtonColor(
+  brandHex: string,
+  cardBgHex: string,
+  isDarkMode: boolean,
+  minContrast: number = isDarkMode ? 3.5 : 2.8
+): string {
+  if (getContrastRatio(brandHex, cardBgHex) >= minContrast) {
+    return brandHex;
+  }
+
+  const hsl = hexToHsl(brandHex);
+
+  for (let step = 4; step <= 85; step += 4) {
+    const nextL = isDarkMode
+      ? Math.min(82, hsl.l + step)
+      : Math.max(18, hsl.l - step);
+    const candidate = hslToHex({
+      h: hsl.h,
+      s: isDarkMode ? Math.min(Math.max(hsl.s, 35), 85) : Math.min(hsl.s, 85),
+      l: nextL,
+    });
+    if (getContrastRatio(candidate, cardBgHex) >= minContrast) {
+      return candidate;
+    }
+  }
+
+  return isDarkMode ? "#E5B85C" : "#26160D";
+}
+
 // Zorgt ervoor dat een merkkleur altijd minimaal 4.5:1 contrast heeft op de gegeven achtergrond (voor leesbare tekst/labels)
 export function getReadableBrandColor(
   brandHex: string,

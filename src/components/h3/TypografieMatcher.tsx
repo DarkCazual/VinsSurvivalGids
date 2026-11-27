@@ -342,7 +342,7 @@ export function TypografieMatcher({
         <button
           type="button"
           onClick={confirmTypography}
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[var(--brand-primary-start,#dfb25a)] to-[var(--brand-primary-end,#f7d57f)] text-[var(--on-primary,#000000)] font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-lg transition-all flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-brand text-[var(--on-primary)] font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-lg transition-all flex items-center justify-center gap-2"
         >
           <span>Bevestig Typografie &amp; Naar Stap 5: Fotografie</span>
           <span>→</span>

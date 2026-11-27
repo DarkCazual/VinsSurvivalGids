@@ -243,11 +243,7 @@ export function PersonaKompas({ userId }: PersonaKompasProps) {
                 <div>
                   <Link
                     href="/h1"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs shadow-md transition"
-                    style={{
-                      backgroundImage: `linear-gradient(to right, ${primary}, ${accent})`,
-                      color: "var(--on-primary, #ffffff)"
-                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-brand text-[var(--on-primary)] font-bold text-xs shadow-md transition"
                   >
                     Open Hoofdstuk 1 (Persona Studio) →
                   </Link>

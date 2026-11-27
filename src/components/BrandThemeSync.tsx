@@ -3,7 +3,13 @@
 import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { getBestTextColor, getContrastRatio, getReadableBrandColor } from "@/lib/color/colorUtils";
+import {
+  getBestTextColor,
+  getContrastRatio,
+  getReadableBrandColor,
+  getVisibleButtonColor,
+  mixHex,
+} from "@/lib/color/colorUtils";
 
 const PUBLIC_ROUTES = new Set(["/", "/login"]);
 
@@ -31,6 +37,7 @@ export function BrandThemeSync() {
     const resetToDefault = () => {
       root.style.removeProperty("--brand-primary-start");
       root.style.removeProperty("--brand-primary-end");
+      root.style.removeProperty("--brand-btn-bg");
       root.style.removeProperty("--brand-accent-text");
       root.style.removeProperty("--brand-soft-bg");
       root.style.removeProperty("--brand-border");
@@ -74,53 +81,58 @@ export function BrandThemeSync() {
 
         if (activeH3 && isStyleActive && activeH3.colors?.primary) {
           const { primary, accent, dark, light } = activeH3.colors;
+          const safeDark = dark || "#160C05";
+          const safeLight = light || "#FAF8F5";
+          const safeAccent = accent || primary;
 
-          // Bereken WCAG-veilige tekstkleuren
-          const onPrimary = getBestTextColor(primary, dark, light).textColor;
-          const onAccent = getBestTextColor(accent, dark, light).textColor;
+          // Detecteer Dark vs Light mode accuraat (zowel via class als via resolvedTheme)
+          const isDarkMode = root.classList.contains("dark") || resolvedTheme === "dark";
 
-          const accentButtonBorder = getContrastRatio(accent, light) < 3.0 ? `1.5px solid ${dark}` : "none";
+          // Bereken exacte surface & card-achtergrond (zodat WCAG-contrast 100% klopt op kaarten)
+          const surfaceHex = isDarkMode ? safeDark : safeLight;
+          const sectionBgHex = isDarkMode
+            ? mixHex(safeDark, safeLight, 0.84)
+            : mixHex(safeLight, safeDark, 0.93);
+          const textHex = isDarkMode ? safeLight : safeDark;
 
-          // Injecteer primaire CSS variabelen
-          root.style.setProperty("--brand-primary-start", primary);
-          root.style.setProperty("--brand-primary-end", accent);
-          root.style.setProperty("--brand-dark", dark);
-          root.style.setProperty("--brand-light", light);
+          // Bereken een strakke, egale knopkleur die altijd zichtbaar blijft (vooral in dark mode!)
+          const visibleBtnBg = getVisibleButtonColor(primary, sectionBgHex, isDarkMode);
+          const visibleAccentBg = getVisibleButtonColor(safeAccent, sectionBgHex, isDarkMode);
+
+          // Bereken WCAG-veilige tekstkleuren op de egale knoppen (>= 4.5:1)
+          const onPrimary = getBestTextColor(visibleBtnBg, safeDark, safeLight).textColor;
+          const onAccent = getBestTextColor(visibleAccentBg, safeDark, safeLight).textColor;
+
+          // Bereken WCAG-veilige accent-tekstkleur voor koppen, badges en links op kaarten (>= 4.8:1)
+          const readableAccent = getReadableBrandColor(primary, sectionBgHex, 4.8);
+
+          const accentButtonBorder =
+            getContrastRatio(visibleAccentBg, sectionBgHex) < 3.0
+              ? `1.5px solid ${textHex}`
+              : "none";
+
+          // Injecteer CSS variabelen
+          root.style.setProperty("--brand-primary-start", visibleBtnBg);
+          root.style.setProperty("--brand-primary-end", visibleAccentBg);
+          root.style.setProperty("--brand-btn-bg", visibleBtnBg);
+          root.style.setProperty("--brand-accent-text", readableAccent);
+          root.style.setProperty(
+            "--brand-soft-bg",
+            `color-mix(in srgb, ${visibleBtnBg} ${isDarkMode ? "18%" : "11%"}, transparent)`
+          );
+          root.style.setProperty(
+            "--brand-border",
+            `color-mix(in srgb, ${visibleBtnBg} ${isDarkMode ? "42%" : "32%"}, transparent)`
+          );
+          root.style.setProperty("--brand-dark", safeDark);
+          root.style.setProperty("--brand-light", safeLight);
           root.style.setProperty("--on-primary", onPrimary);
           root.style.setProperty("--on-accent", onAccent);
           root.style.setProperty("--accent-btn-border", accentButtonBorder);
 
-          // Detecteer Dark vs Light mode accuraat (zowel via class als via resolvedTheme)
-          const isDarkMode = root.classList.contains("dark") || resolvedTheme === "dark";
-          const activeSurface = isDarkMode ? (dark || "#160C05") : (light || "#FAF8F5");
-
-          // Bereken WCAG-veilige accent-tekstkleur op de actieve achtergrond (altijd >= 4.5:1 contrast)
-          const readableAccent = getReadableBrandColor(primary, activeSurface, 4.5);
-          root.style.setProperty("--brand-accent-text", readableAccent);
-          root.style.setProperty(
-            "--brand-soft-bg",
-            `color-mix(in srgb, ${primary} ${isDarkMode ? "16%" : "11%"}, transparent)`
-          );
-          root.style.setProperty(
-            "--brand-border",
-            `color-mix(in srgb, ${primary} ${isDarkMode ? "38%" : "32%"}, transparent)`
-          );
-
-          if (!isDarkMode) {
-            // LIGHT MODE:
-            // Achtergrond is de lichte merkkleur (off-white / cream), tekst is de donkere merkkleur
-            root.style.setProperty("--surface", light || "#FAF8F5");
-            root.style.setProperty("--text", dark || "#160C05");
-            // Secties/cards krijgen een zachte, dekkende tint zodat tekst en knoppen perfect leesbaar zijn
-            root.style.setProperty("--section-bg", `color-mix(in srgb, ${light || "#FAF8F5"} 92%, ${dark || "#160C05"} 8%)`);
-          } else {
-            // DARK MODE:
-            // Achtergrond is de donkere merkkleur (diep espresso/zwart), tekst is de lichte merkkleur
-            root.style.setProperty("--surface", dark || "#160C05");
-            root.style.setProperty("--text", light || "#FAF8F5");
-            // Secties/cards krijgen een subtiel lichtere tint van het donkere canvas
-            root.style.setProperty("--section-bg", `color-mix(in srgb, ${dark || "#160C05"} 84%, ${light || "#FAF8F5"} 16%)`);
-          }
+          root.style.setProperty("--surface", surfaceHex);
+          root.style.setProperty("--section-bg", sectionBgHex);
+          root.style.setProperty("--text", textHex);
 
           // Typografie (laad alleen het gekozen lettertype dynamisch)
           if (activeH3.typography?.headingFont) {

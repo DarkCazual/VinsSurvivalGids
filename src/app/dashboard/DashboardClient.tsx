@@ -161,8 +161,8 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
               title="Wissel tussen de standaard stijl van het boek en jouw eigen huisstijl"
               className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs ${
                 isCustomStyleActive 
-                  ? "bg-gradient-to-r from-[var(--brand-primary-start)] to-[var(--brand-primary-end)] text-[var(--on-primary)] border-transparent font-black shadow-sm"
-                  : "bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 opacity-80 hover:opacity-100"
+                  ? "bg-gradient-brand text-[var(--on-primary)] border-transparent font-black shadow-sm"
+                  : "bg-black/5 dark:bg-white/10 border-black/15 dark:border-white/15 opacity-90 hover:opacity-100"
               }`}
             >
               <span>{isCustomStyleActive ? "👁️ Mijn stijl actief" : "👁️ Bekijk in mijn stijl"}</span>

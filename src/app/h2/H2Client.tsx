@@ -356,7 +356,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
             ) : (
               <Link
                 href="/dashboard"
-                className="flex-1 sm:flex-initial py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#dfb25a] to-[#f7d57f] text-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl hover:brightness-110 transition"
+                className="flex-1 sm:flex-initial py-2.5 px-6 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl hover:brightness-110 transition"
               >
                 <span>Klaar met Hoofdstuk 2! Terug naar Dashboard</span>
                 <Sparkles className="w-4 h-4 fill-black" />

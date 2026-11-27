@@ -386,7 +386,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
               </div>
 
               {/* Live Preview van de Samengestelde Missiezin */}
-              <div className="p-5 rounded-2xl bg-gradient-to-r from-[#dfb25a]/15 to-[#a16e38]/15 border-2 border-brand-soft space-y-2">
+              <div className="p-5 rounded-2xl bg-brand-soft border-2 border-brand-soft space-y-2">
                 <span className="text-[10px] uppercase font-bold tracking-widest text-brand-accent flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> Jouw Officiële Elevator Pitch &amp; Hero Tekst
                 </span>

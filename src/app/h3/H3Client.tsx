@@ -317,7 +317,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
                 title="Wissel tussen de standaard stijl en jouw eigen gekozen huisstijl"
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs ${
                   useCustomStyle 
-                    ? "bg-[var(--brand-primary-start,#dfb25a)] text-[var(--on-primary,#000000)] border-[var(--brand-primary-start,#dfb25a)] font-black"
+                    ? "bg-[var(--brand-primary-start,#dfb25a)] text-[var(--on-primary)] border-[var(--brand-primary-start,#dfb25a)] font-black"
                     : "bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 opacity-80 hover:opacity-100"
                 }`}
               >
@@ -365,7 +365,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 relative ${
                     isActive
-                      ? "bg-gradient-to-r from-[var(--brand-primary-start,#dfb25a)] to-[var(--brand-primary-end,#f7d57f)] text-[var(--on-primary,#000000)] shadow-md font-black"
+                      ? "bg-gradient-brand text-[var(--on-primary)] shadow-md font-black"
                       : "hover:bg-black/5 dark:hover:bg-white/5 opacity-75 hover:opacity-100"
                   }`}
                 >
