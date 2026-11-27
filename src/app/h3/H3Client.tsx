@@ -21,6 +21,7 @@ import {
   BrandImageryData
 } from "@/components/h3/types";
 import { getBestTextColor } from "@/lib/color/colorUtils";
+import { fetchAndHydrateProgress, saveProgressToServer } from "@/lib/progressClient";
 import { 
   ArrowLeft, 
   Save, 
@@ -60,38 +61,41 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
   });
   const [showRevealModal, setShowRevealModal] = useState(false);
 
-  // Laad data per gebruiker en haal eventueel de bedrijfsnaam uit H2 / centrale brand state
+  // Laad data per gebruiker uit localStorage én Plesk-database
   useEffect(() => {
-    try {
-      localStorage.setItem("vsg_active_user_id", userId);
+    const loadLocal = () => {
+      try {
+        localStorage.setItem("vsg_active_user_id", userId);
+        const storedBrandName = localStorage.getItem(`vsg_brand_name_${userId}`) || "";
+        const storageKey = `vsg_h3_data_${userId}`;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setH3Data({
+            ...DEFAULT_H3_DATA,
+            ...parsed,
+            companyName: parsed.companyName || storedBrandName,
+          });
 
-      // 1. Haal bedrijfsnaam op uit centrale brand state of H2 data
-      const storedBrandName = localStorage.getItem(`vsg_brand_name_${userId}`) || "";
-
-      // 2. Haal H3 data op
-      const storageKey = `vsg_h3_data_${userId}`;
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setH3Data({
-          ...DEFAULT_H3_DATA,
-          ...parsed,
-          companyName: parsed.companyName || storedBrandName,
-        });
-
-        const storedStylePref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
-        if (storedStylePref === "true" || (storedStylePref === null && initialTab === "huisstijl")) {
-          setUseCustomStyle(true);
+          const storedStylePref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
+          if (storedStylePref === "true" || (storedStylePref === null && initialTab === "huisstijl")) {
+            setUseCustomStyle(true);
+          }
+        } else {
+          setH3Data({
+            ...DEFAULT_H3_DATA,
+            companyName: storedBrandName,
+          });
         }
-      } else {
-        setH3Data({
-          ...DEFAULT_H3_DATA,
-          companyName: storedBrandName,
-        });
+      } catch (e) {
+        console.error("Fout bij laden van H3 data:", e);
       }
-    } catch (e) {
-      console.error("Fout bij laden van H3 data:", e);
-    }
+    };
+
+    loadLocal();
+    void fetchAndHydrateProgress(userId).then((synced) => {
+      if (synced?.h3 || synced?.brandName) loadLocal();
+    });
   }, [userId, initialTab]);
 
   // Zodra tab "huisstijl" voor het eerst geopend wordt, activeer automatisch de nieuwe huisstijlkleuren
@@ -124,7 +128,8 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
       try {
         localStorage.setItem(`vsg_custom_style_active_${userId}`, String(next));
         window.dispatchEvent(new Event("vsg_brand_style_changed"));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ customStyleActive: next });
       return next;
     });
   };
@@ -136,6 +141,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
         updatedAt: new Date().toISOString(),
       };
       localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(updated));
+      void saveProgressToServer({ h3: updated, customStyleActive: useCustomStyle });
       setSavedStatus("Alles succesvol opgeslagen! 🎉");
       setTimeout(() => setSavedStatus(null), 4000);
     } catch (e) {
@@ -143,13 +149,14 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
     }
   };
 
-  // State update helpers met directe localStorage synchronisatie
+  // State update helpers met directe localStorage + Plesk DB synchronisatie
   const updateLijst = (updatedLijst: LogoLijstData) => {
     setH3Data((prev) => {
       const next = { ...prev, lijst: updatedLijst, updatedAt: new Date().toISOString() };
       try {
         localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h3: next });
       return next;
     });
   };
@@ -159,7 +166,8 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
       const next = { ...prev, logo: updatedLogo, updatedAt: new Date().toISOString() };
       try {
         localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h3: next });
       return next;
     });
   };
@@ -172,7 +180,8 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event("vsg_brand_style_changed"));
         }
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h3: next });
       return next;
     });
   };
@@ -182,7 +191,8 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
       const next = { ...prev, typography: updatedTypography, updatedAt: new Date().toISOString() };
       try {
         localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h3: next });
       return next;
     });
   };
@@ -192,7 +202,8 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
       const next = { ...prev, imagery: updatedImagery, updatedAt: new Date().toISOString() };
       try {
         localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h3: next });
       return next;
     });
   };

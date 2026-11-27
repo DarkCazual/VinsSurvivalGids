@@ -10,6 +10,7 @@ import { SbiOmschrijver } from "@/components/h2/SbiOmschrijver";
 import { KvkDossier } from "@/components/h2/KvkDossier";
 import { PersonaKompas } from "@/components/h2/PersonaKompas";
 import { H2Data, DEFAULT_H2_DATA, NameOption, LegalForm, KorChoice } from "@/components/h2/types";
+import { fetchAndHydrateProgress, saveProgressToServer } from "@/lib/progressClient";
 import { 
   ArrowLeft, 
   ArrowRight, 
@@ -35,22 +36,28 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
   const [h2Data, setH2Data] = useState<H2Data>(DEFAULT_H2_DATA);
   const [savedStatus, setSavedStatus] = useState<string | null>(null);
 
-  // Laad data per specifieke gebruiker uit localStorage
+  // Laad data per specifieke gebruiker uit localStorage én Plesk-database
   useEffect(() => {
-    try {
-      localStorage.setItem("vsg_active_user_id", userId);
-      window.dispatchEvent(new Event("vsg_brand_style_changed"));
-      const storageKey = `vsg_h2_data_${userId}`;
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        setH2Data(JSON.parse(saved));
-      } else {
-        // Schone start voor nieuwe gebruikers
-        setH2Data(DEFAULT_H2_DATA);
+    const loadLocal = () => {
+      try {
+        localStorage.setItem("vsg_active_user_id", userId);
+        window.dispatchEvent(new Event("vsg_brand_style_changed"));
+        const storageKey = `vsg_h2_data_${userId}`;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          setH2Data(JSON.parse(saved));
+        } else {
+          setH2Data(DEFAULT_H2_DATA);
+        }
+      } catch (e) {
+        console.error("Fout bij laden van H2 data:", e);
       }
-    } catch (e) {
-      console.error("Fout bij laden van H2 data:", e);
-    }
+    };
+
+    loadLocal();
+    void fetchAndHydrateProgress(userId).then((synced) => {
+      if (synced?.h2) loadLocal();
+    });
   }, [userId]);
 
   const handleSave = () => {
@@ -66,6 +73,11 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
         localStorage.setItem(`vsg_brand_name_${userId}`, h2Data.winningName);
       }
 
+      void saveProgressToServer({
+        h2: updated,
+        ...(h2Data.winningName ? { brandName: h2Data.winningName } : {}),
+      });
+
       setSavedStatus("Alles succesvol opgeslagen! 🎉");
       setTimeout(() => setSavedStatus(null), 4000);
     } catch (e) {
@@ -79,7 +91,8 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
       const next = { ...prev, names: newNames };
       try {
         localStorage.setItem(`vsg_h2_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h2: next });
       return next;
     });
   };
@@ -97,7 +110,8 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
       try {
         localStorage.setItem(`vsg_h2_data_${userId}`, JSON.stringify(next));
         localStorage.setItem(`vsg_brand_name_${userId}`, winningName);
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h2: next, brandName: winningName });
       return next;
     });
     setSavedStatus(`'${winningName}' gekroond tot officiële naam! 👑`);
@@ -116,7 +130,8 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
       };
       try {
         localStorage.setItem(`vsg_h2_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h2: next });
       return next;
     });
   };
@@ -133,7 +148,8 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
       };
       try {
         localStorage.setItem(`vsg_h2_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h2: next });
       return next;
     });
   };
@@ -149,7 +165,8 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
       };
       try {
         localStorage.setItem(`vsg_h2_data_${userId}`, JSON.stringify(next));
-      } catch (e) {}
+      } catch {}
+      void saveProgressToServer({ h2: next });
       return next;
     });
   };

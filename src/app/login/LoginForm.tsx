@@ -2,17 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"login" | "register" | "magic-link">("login");
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ text: string; type: "success" | "error" | "info" } | null>(null);
+  const [message, setMessage] = useState<{
+    text: string;
+    type: "success" | "error" | "info";
+  } | null>(null);
 
   const searchParams = useSearchParams();
-  const supabase = createClient();
 
   // Verwijder legacy unscoped testdata en actieve huisstijl-koppeling zodat de inlogpagina altijd schoon is
   useEffect(() => {
@@ -25,56 +26,22 @@ export function LoginForm() {
       localStorage.removeItem("vsg_h2_data_gast-gebruiker");
       localStorage.removeItem("vsg_brand_name_gast-gebruiker");
       window.dispatchEvent(new Event("vsg_brand_style_changed"));
-    } catch (e) {}
+    } catch {}
   }, []);
 
-  // Lees eventuele foutmeldingen uit de callback URL (?error=...)
+  // Lees eventuele foutmeldingen uit de OAuth callback URL (?error=...)
   useEffect(() => {
     const errorParam = searchParams.get("error");
     if (errorParam) {
-      if (errorParam.includes("rate limit")) {
-        setMessage({
-          text: "Het e-maillimiet van de gratis e-maildienst is tijdelijk bereikt (max 3-4 per uur). Log in met e-mail en wachtwoord.",
-          type: "error",
-        });
-      } else if (errorParam.includes("auth-callback-failed") || errorParam.includes("code")) {
-        setMessage({
-          text: "Inloggen via de link of Google is niet voltooid. Probeer opnieuw of log in met een wachtwoord.",
-          type: "error",
-        });
-      } else {
-        setMessage({ text: decodeURIComponent(errorParam), type: "error" });
-      }
+      setMessage({ text: decodeURIComponent(errorParam), type: "error" });
     }
   }, [searchParams]);
 
-  const formatNetworkError = (msg?: string) => {
-    if (!msg || msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("fetch")) {
-      return "Kan geen verbinding maken met de inlogserver (Supabase). Controleer in het Supabase Dashboard of het project niet gepauzeerd is.";
-    }
-    return msg;
-  };
-
-  // Google Inloggen
-  const handleGoogleLogin = async () => {
+  // Google Inloggen (rechtstreeks via eigen Plesk API route, zonder Supabase)
+  const handleGoogleLogin = () => {
     setLoading(true);
     setMessage(null);
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-
-      if (error) {
-        setMessage({ text: `Google login: ${formatNetworkError(error.message)}`, type: "error" });
-        setLoading(false);
-      }
-    } catch (err: any) {
-      setMessage({ text: formatNetworkError(err?.message), type: "error" });
-      setLoading(false);
-    }
+    window.location.href = "/api/auth/google";
   };
 
   // Inloggen met Wachtwoord
@@ -86,26 +53,32 @@ export function LoginForm() {
     setMessage(null);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
 
-      if (error) {
-        if (error.message.includes("Invalid login credentials")) {
-          setMessage({ text: "Onjuist e-mailadres of wachtwoord.", type: "error" });
-        } else if (error.message.includes("Email not confirmed")) {
-          setMessage({ text: "Dit account is nog niet geactiveerd via de e-mailbevestiging.", type: "error" });
-        } else {
-          setMessage({ text: formatNetworkError(error.message), type: "error" });
-        }
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage({
+          text: data.error || "Inloggen mislukt. Probeer opnieuw.",
+          type: "error",
+        });
         setLoading(false);
-      } else {
-        setMessage({ text: "Succesvol ingelogd! Je wordt doorgestuurd...", type: "success" });
-        window.location.href = "/dashboard";
+        return;
       }
-    } catch (err: any) {
-      setMessage({ text: formatNetworkError(err?.message), type: "error" });
+
+      setMessage({
+        text: "Succesvol ingelogd! Je wordt doorgestuurd...",
+        type: "success",
+      });
+      window.location.href = "/dashboard";
+    } catch {
+      setMessage({
+        text: "Kan geen verbinding maken met de server. Probeer het opnieuw.",
+        type: "error",
+      });
       setLoading(false);
     }
   };
@@ -119,79 +92,34 @@ export function LoginForm() {
     setMessage(null);
 
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
 
-      if (error) {
-        if (error.message.includes("User already registered")) {
-          setMessage({ text: "Er bestaat al een account met dit e-mailadres. Kies 'Inloggen'.", type: "error" });
-        } else if (error.message.includes("Password should be")) {
-          setMessage({ text: "Wachtwoord moet minimaal 6 tekens lang zijn.", type: "error" });
-        } else if (error.message.includes("rate limit")) {
-          setMessage({
-            text: "E-maillimiet van de e-maildienst tijdelijk bereikt. Vraag de beheerder of schakel 'Confirm email' uit in Supabase.",
-            type: "error",
-          });
-        } else {
-          setMessage({ text: formatNetworkError(error.message), type: "error" });
-        }
-        setLoading(false);
-      } else if (data.session) {
-        setMessage({ text: "Account aangemaakt! Je wordt doorgestuurd...", type: "success" });
-        window.location.href = "/dashboard";
-      } else {
+      const data = await res.json();
+      if (!res.ok) {
         setMessage({
-          text: "Account aangemaakt! Als e-mailbevestiging aanstaat, controleer je inbox om te activeren.",
-          type: "success",
+          text: data.error || "Registreren mislukt. Probeer opnieuw.",
+          type: "error",
         });
         setLoading(false);
+        return;
       }
-    } catch (err: any) {
-      setMessage({ text: formatNetworkError(err?.message), type: "error" });
+
+      setMessage({
+        text: "Account aangemaakt! Je wordt doorgestuurd...",
+        type: "success",
+      });
+      window.location.href = "/dashboard";
+    } catch {
+      setMessage({
+        text: "Kan geen verbinding maken met de server. Probeer het opnieuw.",
+        type: "error",
+      });
       setLoading(false);
     }
-  };
-
-  // Inloglink (Magic link via e-mail)
-  const handleMagicLinkLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-
-    setLoading(true);
-    setMessage(null);
-
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-
-      if (error) {
-        if (error.message.includes("rate limit")) {
-          setMessage({
-            text: "Het e-maillimiet van de gratis e-maildienst is tijdelijk bereikt (max 3-4 per uur). Tip: Log in met een wachtwoord of gebruik Google login.",
-            type: "error",
-          });
-        } else {
-          setMessage({ text: formatNetworkError(error.message), type: "error" });
-        }
-      } else {
-        setMessage({
-          text: "Check je e-mail voor de inloglink! Tip: Open de link in déze browser om inlogconflicten te voorkomen.",
-          type: "success",
-        });
-      }
-    } catch (err: any) {
-      setMessage({ text: formatNetworkError(err?.message), type: "error" });
-    }
-    setLoading(false);
   };
 
   return (
@@ -212,9 +140,10 @@ export function LoginForm() {
 
       {/* Google Login Button */}
       <button
+        type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="w-full bg-white text-black border border-gray-200 dark:border-white/10 p-3 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 text-sm"
+        className="w-full bg-white text-black border border-gray-200 dark:border-white/15 p-3 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2.5 shadow-sm disabled:opacity-50 text-sm cursor-pointer"
       >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="18px" height="18px">
           <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
@@ -227,32 +156,41 @@ export function LoginForm() {
 
       <div className="relative flex items-center py-2">
         <div className="flex-grow border-t border-black/10 dark:border-white/10"></div>
-        <span className="flex-shrink-0 mx-3 opacity-60 text-[11px] font-semibold uppercase tracking-wider">Of met e-mail</span>
+        <span className="flex-shrink-0 mx-3 opacity-60 text-[11px] font-semibold uppercase tracking-wider">
+          Of met e-mail
+        </span>
         <div className="flex-grow border-t border-black/10 dark:border-white/10"></div>
       </div>
 
-      {/* Tabs: Inloggen | Registreren | Inloglink */}
-      <div className="grid grid-cols-3 rounded-lg bg-black/5 dark:bg-white/5 p-1 text-[11px] font-semibold gap-1">
+      {/* Tabs: Inloggen | Registreren */}
+      <div className="grid grid-cols-2 rounded-xl bg-black/5 dark:bg-white/5 p-1 text-xs font-bold gap-1">
         <button
           type="button"
-          onClick={() => { setMode("login"); setMessage(null); }}
-          className={`py-1.5 rounded-md transition-all ${mode === "login" ? "bg-[var(--surface)] text-[var(--text)] shadow-xs" : "opacity-60 hover:opacity-100"}`}
+          onClick={() => {
+            setMode("login");
+            setMessage(null);
+          }}
+          className={`py-2 rounded-lg transition-all cursor-pointer ${
+            mode === "login"
+              ? "bg-[var(--surface)] text-[var(--text)] shadow-xs"
+              : "opacity-65 hover:opacity-100"
+          }`}
         >
           Inloggen
         </button>
         <button
           type="button"
-          onClick={() => { setMode("register"); setMessage(null); }}
-          className={`py-1.5 rounded-md transition-all ${mode === "register" ? "bg-[var(--surface)] text-[var(--text)] shadow-xs" : "opacity-60 hover:opacity-100"}`}
+          onClick={() => {
+            setMode("register");
+            setMessage(null);
+          }}
+          className={`py-2 rounded-lg transition-all cursor-pointer ${
+            mode === "register"
+              ? "bg-[var(--surface)] text-[var(--text)] shadow-xs"
+              : "opacity-65 hover:opacity-100"
+          }`}
         >
-          Registreren
-        </button>
-        <button
-          type="button"
-          onClick={() => { setMode("magic-link"); setMessage(null); }}
-          className={`py-1.5 rounded-md transition-all ${mode === "magic-link" ? "bg-[var(--surface)] text-[var(--text)] shadow-xs" : "opacity-60 hover:opacity-100"}`}
-        >
-          Inloglink
+          Account aanmaken
         </button>
       </div>
 
@@ -260,33 +198,37 @@ export function LoginForm() {
       {mode === "login" && (
         <form onSubmit={handlePasswordLogin} className="space-y-3 text-left">
           <div>
-            <label className="block text-xs font-semibold mb-1 opacity-80">E-mailadres</label>
-            <input 
-              type="email" 
-              placeholder="jouw@email.nl" 
+            <label className="block text-xs font-semibold mb-1 opacity-80">
+              E-mailadres
+            </label>
+            <input
+              type="email"
+              placeholder="jouw@email.nl"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1 opacity-80">Wachtwoord</label>
-            <input 
-              type="password" 
-              placeholder="••••••••••••" 
+            <label className="block text-xs font-semibold mb-1 opacity-80">
+              Wachtwoord
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm"
             />
           </div>
 
-          <button 
+          <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-brand text-[var(--on-primary)] p-2.5 rounded-lg font-bold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 mt-2 text-sm"
+            className="w-full bg-gradient-brand text-[var(--on-primary)] p-2.5 rounded-xl font-bold shadow-sm transition-all disabled:opacity-50 mt-2 text-sm cursor-pointer"
           >
             {loading ? "Bezig met inloggen..." : "Inloggen"}
           </button>
@@ -297,61 +239,40 @@ export function LoginForm() {
       {mode === "register" && (
         <form onSubmit={handleRegister} className="space-y-3 text-left">
           <div>
-            <label className="block text-xs font-semibold mb-1 opacity-80">E-mailadres</label>
-            <input 
-              type="email" 
-              placeholder="jouw@email.nl" 
+            <label className="block text-xs font-semibold mb-1 opacity-80">
+              E-mailadres
+            </label>
+            <input
+              type="email"
+              placeholder="jouw@email.nl"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1 opacity-80">Kies een wachtwoord</label>
-            <input 
-              type="password" 
-              placeholder="Minimaal 6 tekens" 
+            <label className="block text-xs font-semibold mb-1 opacity-80">
+              Kies een wachtwoord
+            </label>
+            <input
+              type="password"
+              placeholder="Minimaal 6 tekens"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={6}
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
+              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm"
             />
           </div>
 
-          <button 
+          <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-brand text-[var(--on-primary)] p-2.5 rounded-lg font-bold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 mt-2 text-sm"
+            className="w-full bg-gradient-brand text-[var(--on-primary)] p-2.5 rounded-xl font-bold shadow-sm transition-all disabled:opacity-50 mt-2 text-sm cursor-pointer"
           >
             {loading ? "Bezig met registreren..." : "Account aanmaken"}
-          </button>
-        </form>
-      )}
-
-      {/* Formulier: Magic link via e-mail */}
-      {mode === "magic-link" && (
-        <form onSubmit={handleMagicLinkLogin} className="space-y-4 text-left">
-          <div>
-            <label className="block text-xs font-semibold mb-1 opacity-80">E-mailadres</label>
-            <input 
-              type="email" 
-              placeholder="jouw@email.nl" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full border border-black/20 dark:border-white/20 p-2.5 rounded-lg focus:outline-none focus:border-[var(--brand-primary-start)] bg-transparent text-sm" 
-            />
-          </div>
-
-          <button 
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gradient-brand text-[var(--on-primary)] p-2.5 rounded-lg font-bold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 text-sm"
-          >
-            {loading ? "Bezig met versturen..." : "Stuur inloglink"}
           </button>
         </form>
       )}

@@ -1,22 +1,18 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth";
 import { DashboardClient } from "./DashboardClient";
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
+  const user = await getSessionUser();
 
-  // Controleer of de gebruiker is ingelogd
-  const { data: { user }, error } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    // Niet ingelogd? Terug naar de inlogpagina
+  if (!user) {
     redirect("/login");
   }
 
   return (
-    <DashboardClient 
-      userId={user.id} 
-      userEmail={user.email || "ondernemer@vinssurvivalgids.nl"} 
+    <DashboardClient
+      userId={user.id}
+      userEmail={user.email || "ondernemer@vinssurvivalgids.nl"}
     />
   );
 }

@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth";
 import { H3Client } from "./H3Client";
 
 export default async function Hoofdstuk3Page() {
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
-  if (error || !user) {
+  if (!user) {
     redirect("/login");
   }
 

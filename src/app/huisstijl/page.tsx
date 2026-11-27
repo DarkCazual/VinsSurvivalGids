@@ -1,14 +1,19 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth";
 import { H3Client } from "../h3/H3Client";
 
 export default async function HuisstijlPage() {
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
-  if (error || !user) {
+  if (!user) {
     redirect("/login");
   }
 
-  return <H3Client userId={user.id} userEmail={user.email || ""} initialTab="huisstijl" />;
+  return (
+    <H3Client
+      userId={user.id}
+      userEmail={user.email || ""}
+      initialTab="huisstijl"
+    />
+  );
 }

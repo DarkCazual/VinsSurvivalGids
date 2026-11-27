@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PersonaWizard } from "@/components/persona/PersonaWizard";
 import { PersonaData, DEFAULT_PERSONA } from "@/components/persona/types";
+import { fetchAndHydrateProgress, saveProgressToServer } from "@/lib/progressClient";
 import { 
   Lightbulb, 
   UserCheck, 
@@ -60,28 +61,35 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
   const isMissieComplete = Boolean(missieData.doelgroep?.trim() && missieData.resultaat?.trim());
   const isH1Complete = isIdeeComplete && isPersonaComplete && isMissieComplete;
 
-  // Laad data per specifieke gebruiker uit localStorage
+  // Laad data per specifieke gebruiker uit localStorage én Plesk-database
   useEffect(() => {
     if (!userId) return;
-    try {
-      localStorage.setItem("vsg_active_user_id", userId);
-      window.dispatchEvent(new Event("vsg_brand_style_changed"));
-      const storageKey = `vsg_h1_data_${userId}`;
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.idee) setIdeeData(parsed.idee);
-        if (parsed.persona) setPersonaData(parsed.persona);
-        if (parsed.missie) setMissieData(parsed.missie);
-      } else {
-        // Schone start voor nieuwe gebruikers
-        setIdeeData(EMPTY_IDEE);
-        setPersonaData(DEFAULT_PERSONA);
-        setMissieData(EMPTY_MISSIE);
+
+    const loadLocal = () => {
+      try {
+        localStorage.setItem("vsg_active_user_id", userId);
+        window.dispatchEvent(new Event("vsg_brand_style_changed"));
+        const storageKey = `vsg_h1_data_${userId}`;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.idee) setIdeeData(parsed.idee);
+          if (parsed.persona) setPersonaData(parsed.persona);
+          if (parsed.missie) setMissieData(parsed.missie);
+        } else {
+          setIdeeData(EMPTY_IDEE);
+          setPersonaData(DEFAULT_PERSONA);
+          setMissieData(EMPTY_MISSIE);
+        }
+      } catch (e) {
+        console.error("Fout bij laden van opgeslagen data:", e);
       }
-    } catch (e) {
-      console.error("Fout bij laden van opgeslagen data:", e);
-    }
+    };
+
+    loadLocal();
+    void fetchAndHydrateProgress(userId).then((synced) => {
+      if (synced?.h1) loadLocal();
+    });
   }, [userId]);
 
   const handleSaveAll = () => {
@@ -96,6 +104,7 @@ export function H1Client({ userId, userEmail }: H1ClientProps) {
       };
       const storageKey = `vsg_h1_data_${userId}`;
       localStorage.setItem(storageKey, JSON.stringify(fullData));
+      void saveProgressToServer({ h1: fullData });
       setSavedStatus("Alles succesvol opgeslagen! 🎉");
       setTimeout(() => setSavedStatus(null), 4000);
     } catch (e) {

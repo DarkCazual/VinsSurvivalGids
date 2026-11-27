@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
-import { createClient } from "@/lib/supabase/client";
+import { fetchAndHydrateProgress, saveProgressToServer } from "@/lib/progressClient";
 import { Lock, Sparkles, CheckCircle2, ArrowRight } from "lucide-react";
 
 interface DashboardClientProps {
@@ -18,77 +18,96 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
   const [h3Status, setH3Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Laad voortgang per gebruiker
+  // Laad voortgang per gebruiker (eerst snel uit localStorage, daarna live sync vanuit Plesk DB)
   useEffect(() => {
     if (!userId) return;
 
-    // Verwijder eventuele oude unscoped test-keys die ooit zijn opgeslagen
-    try {
-      localStorage.setItem("vsg_active_user_id", userId);
-      window.dispatchEvent(new Event("vsg_brand_style_changed"));
-      localStorage.removeItem("vsg_h1_data");
-      localStorage.removeItem("vsg_h2_data");
-      localStorage.removeItem("vsg_brand_name");
-      localStorage.removeItem("vsg_h1_data_gast-gebruiker");
-      localStorage.removeItem("vsg_h2_data_gast-gebruiker");
-      localStorage.removeItem("vsg_brand_name_gast-gebruiker");
-    } catch (e) {}
+    const readLocalState = () => {
+      try {
+        localStorage.setItem("vsg_active_user_id", userId);
+        window.dispatchEvent(new Event("vsg_brand_style_changed"));
+        localStorage.removeItem("vsg_h1_data");
+        localStorage.removeItem("vsg_h2_data");
+        localStorage.removeItem("vsg_brand_name");
+        localStorage.removeItem("vsg_h1_data_gast-gebruiker");
+        localStorage.removeItem("vsg_h2_data_gast-gebruiker");
+        localStorage.removeItem("vsg_brand_name_gast-gebruiker");
+      } catch {}
 
-    try {
-      const h1Raw = localStorage.getItem(`vsg_h1_data_${userId}`);
-      if (h1Raw) {
-        const h1 = JSON.parse(h1Raw);
-        const hasAanbod = Boolean(h1.idee?.aanbod?.trim() && h1.idee?.doelgroepKort?.trim());
-        const hasPersona = Boolean(h1.persona?.name?.trim() && h1.persona?.gender && h1.persona?.ageGroup);
-        const hasMissie = Boolean(h1.missie?.doelgroep?.trim() && h1.missie?.resultaat?.trim());
+      try {
+        const h1Raw = localStorage.getItem(`vsg_h1_data_${userId}`);
+        if (h1Raw) {
+          const h1 = JSON.parse(h1Raw);
+          const hasAanbod = Boolean(h1.idee?.aanbod?.trim() && h1.idee?.doelgroepKort?.trim());
+          const hasPersona = Boolean(h1.persona?.name?.trim() && h1.persona?.gender && h1.persona?.ageGroup);
+          const hasMissie = Boolean(h1.missie?.doelgroep?.trim() && h1.missie?.resultaat?.trim());
 
-        if (h1.isCompleted || (hasAanbod && hasPersona && hasMissie)) {
-          setH1Status("completed");
-        } else if (hasAanbod || hasPersona || hasMissie) {
-          setH1Status("in_progress");
+          if (h1.isCompleted || (hasAanbod && hasPersona && hasMissie)) {
+            setH1Status("completed");
+          } else if (hasAanbod || hasPersona || hasMissie) {
+            setH1Status("in_progress");
+          } else {
+            setH1Status("not_started");
+          }
         } else {
           setH1Status("not_started");
         }
-      } else {
-        setH1Status("not_started");
-      }
 
-      const h2Raw = localStorage.getItem(`vsg_h2_data_${userId}`);
-      if (h2Raw) {
-        const h2 = JSON.parse(h2Raw);
-        const hasName = Boolean(h2.winningName?.trim());
-        const hasChecklist = Boolean(h2.checklist?.idProofReady || h2.checklist?.appointmentBooked);
+        const h2Raw = localStorage.getItem(`vsg_h2_data_${userId}`);
+        if (h2Raw) {
+          const h2 = JSON.parse(h2Raw);
+          const hasName = Boolean(h2.winningName?.trim());
+          const hasChecklist = Boolean(h2.checklist?.idProofReady || h2.checklist?.appointmentBooked);
 
-        if (hasName && hasChecklist) {
-          setH2Status("completed");
-        } else if (hasName || hasChecklist || h2.names?.some((n: { name?: string }) => Boolean(n.name?.trim()))) {
-          setH2Status("in_progress");
+          if (hasName && hasChecklist) {
+            setH2Status("completed");
+          } else if (hasName || hasChecklist || h2.names?.some((n: { name?: string }) => Boolean(n.name?.trim()))) {
+            setH2Status("in_progress");
+          } else {
+            setH2Status("not_started");
+          }
         } else {
           setH2Status("not_started");
         }
-      } else {
-        setH2Status("not_started");
-      }
 
-      const h3Raw = localStorage.getItem(`vsg_h3_data_${userId}`);
-      if (h3Raw) {
-        const h3 = JSON.parse(h3Raw);
-        const hasLijst = Boolean(h3.lijst?.welTags?.length >= 1 && h3.lijst?.nietTags?.length >= 1);
-        const hasColors = Boolean(h3.colors?.isConfirmed);
+        const h3Raw = localStorage.getItem(`vsg_h3_data_${userId}`);
+        if (h3Raw) {
+          const h3 = JSON.parse(h3Raw);
+          const hasLijst = Boolean(h3.lijst?.welTags?.length >= 1 && h3.lijst?.nietTags?.length >= 1);
+          const hasColors = Boolean(h3.colors?.isConfirmed);
 
-        if (h3.isCompleted || h3.isRevealed) {
-          setH3Status("completed");
-        } else if (hasLijst || hasColors || h3.logo?.selectedLogoType) {
-          setH3Status("in_progress");
+          if (h3.isCompleted || h3.isRevealed) {
+            setH3Status("completed");
+          } else if (hasLijst || hasColors || h3.logo?.selectedLogoType) {
+            setH3Status("in_progress");
+          } else {
+            setH3Status("not_started");
+          }
+
+          if (h3.colors?.isConfirmed) {
+            setHasCustomPalette(true);
+            setBrandMeta({
+              companyName: h3.companyName,
+              font: h3.typography?.headingFont,
+              primary: h3.colors?.primary,
+              accent: h3.colors?.accent,
+            });
+          }
         } else {
           setH3Status("not_started");
         }
-      } else {
-        setH3Status("not_started");
+
+        const pref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
+        setIsCustomStyleActive(pref === "true");
+      } catch (e) {
+        console.error("Fout bij laden van voortgang:", e);
       }
-    } catch (e) {
-      console.error("Fout bij laden van voortgang:", e);
-    }
+    };
+
+    readLocalState();
+    void fetchAndHydrateProgress(userId).then((synced) => {
+      if (synced) readLocalState();
+    });
   }, [userId]);
 
   const handleSignOut = async () => {
@@ -104,8 +123,7 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
       localStorage.removeItem("vsg_brand_name_gast-gebruiker");
       window.dispatchEvent(new Event("vsg_brand_style_changed"));
 
-      const supabase = createClient();
-      await supabase.auth.signOut();
+      await fetch("/api/auth/logout", { method: "POST" });
     } catch (e) {
       console.error("Fout bij uitloggen:", e);
     } finally {
@@ -117,34 +135,14 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
   const [hasCustomPalette, setHasCustomPalette] = useState(false);
   const [brandMeta, setBrandMeta] = useState<{ companyName?: string; font?: string; primary?: string; accent?: string }>({});
 
-  useEffect(() => {
-    if (!userId) return;
-    try {
-      const h3Raw = localStorage.getItem(`vsg_h3_data_${userId}`);
-      if (h3Raw) {
-        const h3 = JSON.parse(h3Raw);
-        if (h3.colors?.isConfirmed) {
-          setHasCustomPalette(true);
-          setBrandMeta({
-            companyName: h3.companyName,
-            font: h3.typography?.headingFont,
-            primary: h3.colors?.primary,
-            accent: h3.colors?.accent
-          });
-        }
-      }
-      const pref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
-      setIsCustomStyleActive(pref === "true" || pref === null);
-    } catch (e) {}
-  }, [userId]);
-
   const toggleCustomStyle = () => {
     const next = !isCustomStyleActive;
     setIsCustomStyleActive(next);
     try {
       localStorage.setItem(`vsg_custom_style_active_${userId}`, String(next));
       window.dispatchEvent(new Event("vsg_brand_style_changed"));
-    } catch (e) {}
+    } catch {}
+    void saveProgressToServer({ customStyleActive: next });
   };
 
   const isH2Unlocked = h1Status === "completed";
