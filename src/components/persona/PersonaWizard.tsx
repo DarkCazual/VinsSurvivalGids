@@ -97,25 +97,22 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
     { value: "65+", label: "65+ jaar", desc: "Senior, gepensioneerd, levensgenieter", icon: "👑" },
   ];
 
-  const incomeOptions: { value: IncomeLevel; label: string; clothes: string; desc: string; stars: string }[] = [
+  const incomeOptions: { value: IncomeLevel; label: string; desc: string; stars: string }[] = [
     { 
       value: "budget", 
       label: "Budget / Starter", 
-      clothes: "Casual hoodie / t-shirt", 
       desc: "Let scherp op elke euro, zoekt voordelige en praktische oplossingen.",
       stars: "★☆☆"
     },
     { 
       value: "modaal", 
       label: "Modaal / Gemiddeld", 
-      clothes: "Smart navy trui met boordje", 
       desc: "Waardeert betrouwbaarheid en een goede prijs-kwaliteitverhouding.",
       stars: "★★☆"
     },
     { 
       value: "hoog", 
       label: "Hoog / Vermogend", 
-      clothes: "Luxe maatpak met pochet & gouden horloge", 
       desc: "Wil absolute topkwaliteit en ontzorging. Prijs is ondergeschikt.",
       stars: "★★★"
     },
@@ -373,16 +370,16 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
               </div>
             )}
 
-            {/* ================= STAP 2: INKOMEN & KLEDINGSTIJL ================= */}
+            {/* ================= STAP 2: KOOPKRACHT ================= */}
             {currentStep === 2 && (
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-black flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-gradient-brand text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">2</span>
-                    Koopkracht &amp; Kledingstijl
+                    Koopkracht
                   </h3>
                   <p className="text-xs opacity-75 mt-1">
-                    Ontdek hoe prijsgevoelig jouw klant is en hoe dat zijn uitstraling beïnvloedt.
+                    Ontdek hoe prijsgevoelig jouw klant is en wat hij of zij bereid is te investeren.
                   </p>
                 </div>
 
@@ -391,7 +388,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                     Vraag: Welk inkomensniveau en welke koopkracht heeft jouw ideale doelgroep?
                   </label>
                   <p className="text-xs opacity-70">
-                    Kies het niveau. Let op hoe de avatar rechts direct wisselt van hoodie, naar nette trui, naar luxe Italiaans maatpak!
+                    Kies het niveau dat het beste past bij het bestedingspatroon van jouw klant.
                   </p>
 
                   <div className="space-y-3 pt-1">
@@ -411,10 +408,7 @@ export function PersonaWizard({ initialPersona, onSave }: PersonaWizardProps) {
                             <span className="font-extrabold text-sm sm:text-base">{opt.label}</span>
                             <span className="text-xs font-mono font-bold text-brand-accent">{opt.stars}</span>
                           </div>
-                          <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                            👔 Kledingstijl: {opt.clothes}
-                          </div>
-                          <p className="text-xs opacity-70 leading-relaxed">
+                          <p className="text-xs opacity-75 leading-relaxed">
                             {opt.desc}
                           </p>
                         </div>

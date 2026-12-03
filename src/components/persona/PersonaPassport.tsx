@@ -39,9 +39,9 @@ export function PersonaPassport({ persona, onEdit }: PersonaPassportProps) {
   };
 
   const incomeLabels: Record<string, string> = {
-    "budget": "Laag / Prijsbewust (let op elke euro, snit: casual hoodie)",
-    "modaal": "Modaal / Gemiddeld (kwaliteit & nuchter, snit: smart knit)",
-    "hoog": "Vermogend / Hoog (premium service & ontzorging, snit: luxe maatpak)",
+    "budget": "Laag / Prijsbewust (let op elke euro, zoekt scherpe prijs-kwaliteit)",
+    "modaal": "Modaal / Gemiddeld (nuchter, waardeert betrouwbaarheid en kwaliteit)",
+    "hoog": "Vermogend / Hoog (premium service, ontzorging en topkwaliteit)",
   };
 
   const jobLabels: Record<string, string> = {
@@ -255,13 +255,13 @@ Opdracht:
           <div className="md:col-span-4 flex flex-col items-center">
             
             {/* Foto kader */}
-            <div className="w-full max-w-[260px] relative rounded-2xl overflow-hidden p-1.5 bg-gradient-to-b from-[#dfb25a] to-[#8c5923] shadow-xl">
+            <div className="w-full max-w-[240px] relative rounded-2xl p-1.5 bg-gradient-to-b from-[#dfb25a] to-[#8c5923] shadow-xl">
               <div className="rounded-xl overflow-hidden bg-[#180d06]">
-                <AvatarDisplay persona={persona} showHud={false} className="w-full" />
+                <AvatarDisplay persona={persona} passport />
               </div>
 
               {/* Officiële Stempel overlay */}
-              <div className="absolute -bottom-3 -right-3 transform rotate-12 bg-red-600/90 text-white font-black text-[10px] tracking-widest uppercase px-3 py-1 rounded border-2 border-dashed border-white shadow-lg pointer-events-none">
+              <div className="absolute -bottom-3 -right-3 transform rotate-12 bg-red-600/95 text-white font-black text-[10px] tracking-widest uppercase px-3 py-1 rounded border-2 border-dashed border-white shadow-lg pointer-events-none">
                 GEVALIDEERD
               </div>
             </div>

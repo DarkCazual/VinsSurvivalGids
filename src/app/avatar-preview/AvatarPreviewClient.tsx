@@ -1,0 +1,101 @@
+"use client";
+
+import React, { useState } from "react";
+import { PersonaWizard } from "@/components/persona/PersonaWizard";
+import { AvatarDisplay } from "@/components/persona/AvatarDisplay";
+import { PersonaData, DEFAULT_PERSONA } from "@/components/persona/types";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+const SAMPLE_COMBINATIONS: { label: string; patch: Partial<PersonaData> }[] = [
+  { label: "Man • Hoog • Vakman", patch: { name: "Bram", gender: "man", ageGroup: "26-40", incomeLevel: "hoog", jobSector: "vakman" } },
+  { label: "Man • Hoog • Ondernemer", patch: { name: "Daan", gender: "man", ageGroup: "26-40", incomeLevel: "hoog", jobSector: "ondernemer" } },
+  { label: "Vrouw • Hoog • Ondernemer", patch: { name: "Sanne", gender: "vrouw", ageGroup: "26-40", incomeLevel: "hoog", jobSector: "ondernemer" } },
+  { label: "Man • Hoog • Tech", patch: { name: "Lucas", gender: "man", ageGroup: "18-25", incomeLevel: "hoog", jobSector: "tech" } },
+  { label: "Man • Modaal • Kantoor", patch: { name: "Mark", gender: "man", ageGroup: "26-40", incomeLevel: "modaal", jobSector: "kantoor" } },
+  { label: "Vrouw • Budget • Student", patch: { name: "Lotte", gender: "vrouw", ageGroup: "18-25", incomeLevel: "budget", jobSector: "student" } },
+  { label: "Man • Hoog • Politie", patch: { name: "Jeroen", gender: "man", ageGroup: "26-40", incomeLevel: "hoog", jobSector: "hulpdiensten" } },
+  { label: "Man • Modaal • Horeca", patch: { name: "Marco", gender: "man", ageGroup: "41-64", incomeLevel: "modaal", jobSector: "horeca" } },
+  { label: "Vrouw • Modaal • Zorg", patch: { name: "Emma", gender: "vrouw", ageGroup: "26-40", incomeLevel: "modaal", jobSector: "zorg" } },
+  { label: "Man • 65+ • Politiek", patch: { name: "Hendrik", gender: "man", ageGroup: "65+", incomeLevel: "hoog", jobSector: "politiek" } },
+  { label: "Vrouw • 65+ • Gepensioneerd", patch: { name: "Ria", gender: "vrouw", ageGroup: "65+", incomeLevel: "modaal", jobSector: "gepensioneerd" } },
+  { label: "Vrouw • 12-18 • Budget", patch: { name: "Mila", gender: "vrouw", ageGroup: "12-18", incomeLevel: "budget", jobSector: "student" } },
+];
+
+export function AvatarPreviewClient() {
+  const [view, setView] = useState<"studio" | "grid">("studio");
+
+  return (
+    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-16">
+      <header className="border-b border-black/10 dark:border-white/10 bg-[var(--surface)]/90 backdrop-blur-md sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-brand-accent block">
+              Lokale Testmodus (zonder login)
+            </span>
+            <h1 className="text-base font-black">Persona Studio &amp; Avatar Preview</h1>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-xl bg-[var(--section-bg)] p-1 border border-black/10 dark:border-white/10 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setView("studio")}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  view === "studio"
+                    ? "bg-gradient-brand text-[var(--on-primary)]"
+                    : "opacity-75 hover:opacity-100"
+                }`}
+              >
+                Interactieve Studio &amp; Paspoort
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("grid")}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  view === "grid"
+                    ? "bg-gradient-brand text-[var(--on-primary)]"
+                    : "opacity-75 hover:opacity-100"
+                }`}
+              >
+                Alle 12 Combinaties
+              </button>
+            </div>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        {view === "studio" ? (
+          <PersonaWizard />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {SAMPLE_COMBINATIONS.map((item) => {
+              const persona: PersonaData = {
+                ...DEFAULT_PERSONA,
+                housing: "stad",
+                familySituation: "single",
+                platforms: ["linkedin"],
+                coreMotivation: "kwaliteit",
+                ...item.patch,
+              };
+              return (
+                <div
+                  key={item.label}
+                  className="bg-[var(--section-bg)] rounded-2xl p-3 border border-black/10 dark:border-white/10 space-y-2"
+                >
+                  <div className="rounded-xl overflow-hidden">
+                    <AvatarDisplay persona={persona} passport />
+                  </div>
+                  <div className="text-center text-xs font-extrabold text-[var(--text)]">
+                    {item.label}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
