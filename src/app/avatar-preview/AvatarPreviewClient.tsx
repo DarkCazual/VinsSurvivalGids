@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { PersonaWizard } from "@/components/persona/PersonaWizard";
 import { AvatarDisplay } from "@/components/persona/AvatarDisplay";
 import { PersonaData, DEFAULT_PERSONA } from "@/components/persona/types";
+import { LogoGenerator } from "@/components/h3/LogoGenerator";
+import { DEFAULT_H3_DATA, LogoGeneratorData } from "@/components/h3/types";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const SAMPLE_COMBINATIONS: { label: string; patch: Partial<PersonaData> }[] = [
@@ -22,7 +24,8 @@ const SAMPLE_COMBINATIONS: { label: string; patch: Partial<PersonaData> }[] = [
 ];
 
 export function AvatarPreviewClient() {
-  const [view, setView] = useState<"studio" | "grid">("studio");
+  const [view, setView] = useState<"studio" | "grid" | "logos">("logos");
+  const [logoData, setLogoData] = useState<LogoGeneratorData>(DEFAULT_H3_DATA.logo);
 
   return (
     <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-16">
@@ -32,11 +35,22 @@ export function AvatarPreviewClient() {
             <span className="text-[10px] font-black uppercase tracking-wider text-brand-accent block">
               Lokale Testmodus (zonder login)
             </span>
-            <h1 className="text-base font-black">Persona Studio &amp; Avatar Preview</h1>
+            <h1 className="text-base font-black">Persona Studio &amp; Logo Preview</h1>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="flex rounded-xl bg-[var(--section-bg)] p-1 border border-black/10 dark:border-white/10 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setView("logos")}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  view === "logos"
+                    ? "bg-gradient-brand text-[var(--on-primary)]"
+                    : "opacity-75 hover:opacity-100"
+                }`}
+              >
+                7 Logo Archetypes
+              </button>
               <button
                 type="button"
                 onClick={() => setView("studio")}
@@ -46,7 +60,7 @@ export function AvatarPreviewClient() {
                     : "opacity-75 hover:opacity-100"
                 }`}
               >
-                Interactieve Studio &amp; Paspoort
+                Persona Studio
               </button>
               <button
                 type="button"
@@ -57,7 +71,7 @@ export function AvatarPreviewClient() {
                     : "opacity-75 hover:opacity-100"
                 }`}
               >
-                Alle 12 Combinaties
+                12 Avatars
               </button>
             </div>
             <ThemeToggle />
@@ -66,7 +80,16 @@ export function AvatarPreviewClient() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        {view === "studio" ? (
+        {view === "logos" ? (
+          <LogoGenerator
+            data={logoData}
+            lijst={DEFAULT_H3_DATA.lijst}
+            companyName="Vin's Survival Gids"
+            onChange={setLogoData}
+            onNext={() => {}}
+            onBack={() => {}}
+          />
+        ) : view === "studio" ? (
           <PersonaWizard />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
