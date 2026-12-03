@@ -175,7 +175,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
     <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-20 selection:bg-[var(--brand-primary-start)] selection:text-[var(--on-primary)]">
       
       {/* Top Header */}
-      <header className="border-b border-black/10 dark:border-white/10 bg-[var(--surface)]/80 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-black/10 dark:border-white/10 bg-[var(--surface)]/80 backdrop-blur-md sticky top-0 z-40 print:hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
           
           <div className="flex items-center gap-4">
@@ -221,16 +221,16 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6 sm:space-y-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6 sm:space-y-8 print:p-0 print:m-0 print:max-w-none print:space-y-0">
         
         {/* Navigatie Tabs per Onderdeel */}
-        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[var(--section-bg)] border border-black/10 dark:border-white/10 overflow-x-auto shadow-sm">
+        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[var(--section-bg)] border border-black/10 dark:border-white/10 overflow-x-auto shadow-sm print:hidden">
           
           <button
             onClick={() => setActiveTab("naamtester")}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
               activeTab === "naamtester"
-                ? "bg-[#dfb25a] text-black shadow-md font-black"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md font-black"
                 : "opacity-75 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
             }`}
           >
@@ -243,7 +243,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
             onClick={() => setActiveTab("rechtsvorm")}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
               activeTab === "rechtsvorm"
-                ? "bg-[#dfb25a] text-black shadow-md font-black"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md font-black"
                 : "opacity-75 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
             }`}
           >
@@ -255,7 +255,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
             onClick={() => setActiveTab("kor")}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
               activeTab === "kor"
-                ? "bg-[#dfb25a] text-black shadow-md font-black"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md font-black"
                 : "opacity-75 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
             }`}
           >
@@ -267,7 +267,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
             onClick={() => setActiveTab("activiteiten")}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
               activeTab === "activiteiten"
-                ? "bg-[#dfb25a] text-black shadow-md font-black"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md font-black"
                 : "opacity-75 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
             }`}
           >
@@ -279,7 +279,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
             onClick={() => setActiveTab("dossier")}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
               activeTab === "dossier"
-                ? "bg-[#dfb25a] text-black shadow-md font-black"
+                ? "bg-gradient-brand text-[var(--on-primary)] shadow-md font-black"
                 : "opacity-75 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
             }`}
           >
@@ -334,10 +334,10 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
         </div>
 
         {/* Volgende / Vorige Stappen Footer */}
-        <div className="pt-8 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="pt-8 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 print:hidden">
           <div className="flex items-center gap-2 text-xs opacity-75">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Automatisch bewaard in jouw browser.</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>Automatisch opgeslagen in jouw account.</span>
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -365,7 +365,7 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
                   if (activeTab === "kor") setActiveTab("activiteiten");
                   if (activeTab === "activiteiten") setActiveTab("dossier");
                 }}
-                className="flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-[#dfb25a] text-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 transition"
+                className="flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md transition"
               >
                 <span>Volgende stap</span>
                 <ArrowRight className="w-4 h-4" />

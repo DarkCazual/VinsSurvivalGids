@@ -84,7 +84,7 @@ export function PersonaKompas({ userId }: PersonaKompasProps) {
   return (
     <>
       {/* Vaste zwevende tab aan de rechterkant van het scherm - reageert live op merkkleuren */}
-      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-40">
+      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-40 print:hidden">
         {!isOpen && (
           <button
             type="button"
