@@ -19,6 +19,22 @@ export interface CMYK {
   k: number; // 0 - 100
 }
 
+// Valideert en normaliseert een HEX-kleurcode (#RGB of #RRGGBB) naar #RRGGBB uppercase
+export function normalizeHex(input: string): string | null {
+  const clean = input.replace(/^#/, "").trim();
+  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+    const expanded = clean
+      .split("")
+      .map((c) => c + c)
+      .join("");
+    return `#${expanded.toUpperCase()}`;
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return `#${clean.toUpperCase()}`;
+  }
+  return null;
+}
+
 // HEX -> RGB
 export function hexToRgb(hex: string): RGB {
   let clean = hex.replace("#", "").trim();
@@ -80,28 +96,29 @@ export function rgbToHsl({ r, g, b }: RGB): HSL {
 
 // HSL -> RGB
 export function hslToRgb({ h, s, l }: HSL): RGB {
-  const sNorm = s / 100;
-  const lNorm = l / 100;
+  const hNorm = ((h % 360) + 360) % 360;
+  const sNorm = Math.max(0, Math.min(100, s)) / 100;
+  const lNorm = Math.max(0, Math.min(100, l)) / 100;
 
   const c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const x = c * (1 - Math.abs(((hNorm / 60) % 2) - 1));
   const m = lNorm - c / 2;
 
   let rPrime = 0;
   let gPrime = 0;
   let bPrime = 0;
 
-  if (h >= 0 && h < 60) {
+  if (hNorm >= 0 && hNorm < 60) {
     rPrime = c; gPrime = x; bPrime = 0;
-  } else if (h >= 60 && h < 120) {
+  } else if (hNorm >= 60 && hNorm < 120) {
     rPrime = x; gPrime = c; bPrime = 0;
-  } else if (h >= 120 && h < 180) {
+  } else if (hNorm >= 120 && hNorm < 180) {
     rPrime = 0; gPrime = c; bPrime = x;
-  } else if (h >= 180 && h < 240) {
+  } else if (hNorm >= 180 && hNorm < 240) {
     rPrime = 0; gPrime = x; bPrime = c;
-  } else if (h >= 240 && h < 300) {
+  } else if (hNorm >= 240 && hNorm < 300) {
     rPrime = x; gPrime = 0; bPrime = c;
-  } else if (h >= 300 && h < 360) {
+  } else {
     rPrime = c; gPrime = 0; bPrime = x;
   }
 
@@ -202,27 +219,158 @@ export function getHarmonyColors(primaryHex: string): {
 
   return {
     complementair: [
-      hslToHex({ h: wrap(h + 180), s: Math.min(s, 90), l: l > 50 ? l - 10 : l + 10 }),
+      hslToHex({ h: wrap(h + 180), s: Math.min(Math.max(s, 45), 90), l: l > 52 ? Math.max(24, l - 16) : Math.min(76, l + 16) }),
     ],
     monochroom: [
-      hslToHex({ h, s: Math.max(s - 15, 25), l: Math.min(l + 25, 88) }),
-      hslToHex({ h, s: Math.min(s + 10, 95), l: Math.max(l - 18, 25) }),
-      hslToHex({ h, s: Math.max(s - 30, 20), l: Math.max(l - 30, 15) }),
+      hslToHex({ h, s: Math.max(s - 15, 25), l: Math.min(l + 24, 84) }),
+      hslToHex({ h, s: Math.min(s + 10, 95), l: Math.max(l - 18, 22) }),
+      hslToHex({ h, s: Math.max(s - 25, 20), l: Math.max(l - 30, 14) }),
     ],
     analoog: [
-      hslToHex({ h: wrap(h - 30), s, l }),
-      hslToHex({ h: wrap(h + 30), s, l }),
+      hslToHex({ h: wrap(h - 30), s: Math.min(s, 88), l }),
+      hslToHex({ h: wrap(h + 30), s: Math.min(s, 88), l }),
     ],
     triadisch: [
-      hslToHex({ h: wrap(h + 120), s: Math.min(s, 85), l }),
-      hslToHex({ h: wrap(h + 240), s: Math.min(s, 85), l }),
+      hslToHex({ h: wrap(h + 120), s: Math.min(s, 85), l: l > 55 ? Math.max(30, l - 10) : Math.min(70, l + 8) }),
+      hslToHex({ h: wrap(h + 240), s: Math.min(s, 85), l: l > 55 ? Math.max(30, l - 10) : Math.min(70, l + 8) }),
     ],
     tetradisch: [
-      hslToHex({ h: wrap(h + 60), s, l }),
-      hslToHex({ h: wrap(h + 180), s, l }),
-      hslToHex({ h: wrap(h + 240), s, l }),
+      hslToHex({ h: wrap(h + 60), s: Math.min(s, 85), l }),
+      hslToHex({ h: wrap(h + 180), s: Math.min(s, 85), l }),
+      hslToHex({ h: wrap(h + 240), s: Math.min(s, 85), l }),
     ],
   };
+}
+
+export interface ContrastGrade {
+  label: "AAA" | "AA" | "AA Groot" | "Onvoldoende";
+  level: "aaa" | "aa" | "large" | "fail";
+  passesNormal: boolean;
+  passesLarge: boolean;
+}
+
+export function getContrastGrade(ratio: number): ContrastGrade {
+  if (ratio >= 7.0) {
+    return { label: "AAA", level: "aaa", passesNormal: true, passesLarge: true };
+  }
+  if (ratio >= 4.5) {
+    return { label: "AA", level: "aa", passesNormal: true, passesLarge: true };
+  }
+  if (ratio >= 3.0) {
+    return { label: "AA Groot", level: "large", passesNormal: false, passesLarge: true };
+  }
+  return { label: "Onvoldoende", level: "fail", passesNormal: false, passesLarge: false };
+}
+
+/**
+ * Zorgt dat een zwart-vervanger (dark) en wit-vervanger (light) samen gegarandeerd
+ * voldoende leesbaarheidscontrast halen voor het hele platform (standaard >= 7.0:1,
+ * zodat ook afgeleide kaart-oppervlakken >= 4.8:1 halen), met behoud van de gekozen kleurtinten.
+ */
+export function ensureAccessibleDarkLight(
+  darkHex: string,
+  lightHex: string,
+  minRatio: number = 7.0
+): {
+  dark: string;
+  light: string;
+  adjusted: boolean;
+  originalRatio: number;
+  resolvedRatio: number;
+} {
+  const safeDarkInput = normalizeHex(darkHex) || "#1A0F08";
+  const safeLightInput = normalizeHex(lightHex) || "#FAF8F5";
+  const originalRatio = getContrastRatio(safeDarkInput, safeLightInput);
+
+  const lumDark = getLuminance(hexToRgb(safeDarkInput));
+  const lumLight = getLuminance(hexToRgb(safeLightInput));
+
+  // Als donker echt donkerder is dan licht én het contrast is al hoog genoeg: behoud exact de keuze van de gebruiker
+  if (lumDark < lumLight && lumDark <= 0.22 && lumLight >= 0.65 && originalRatio >= minRatio) {
+    return {
+      dark: safeDarkInput,
+      light: safeLightInput,
+      adjusted: false,
+      originalRatio,
+      resolvedRatio: originalRatio,
+    };
+  }
+
+  const darkHsl = hexToHsl(safeDarkInput);
+  const lightHsl = hexToHsl(safeLightInput);
+
+  let curDarkL = Math.min(darkHsl.l, 26);
+  let curDarkS = Math.min(darkHsl.s, 45);
+  let curLightL = Math.max(lightHsl.l, 88);
+  let curLightS = Math.min(lightHsl.s, 32);
+
+  let candidateDark = hslToHex({ h: darkHsl.h, s: curDarkS, l: curDarkL });
+  let candidateLight = hslToHex({ h: lightHsl.h, s: curLightS, l: curLightL });
+
+  for (let step = 0; step < 25; step++) {
+    const ratio = getContrastRatio(candidateDark, candidateLight);
+    if (ratio >= minRatio) {
+      return {
+        dark: candidateDark,
+        light: candidateLight,
+        adjusted: true,
+        originalRatio,
+        resolvedRatio: ratio,
+      };
+    }
+    curDarkL = Math.max(6, curDarkL - 2);
+    curDarkS = Math.max(8, curDarkS - 2);
+    curLightL = Math.min(99, curLightL + 1);
+    curLightS = Math.max(5, curLightS - 2);
+    candidateDark = hslToHex({ h: darkHsl.h, s: curDarkS, l: curDarkL });
+    candidateLight = hslToHex({ h: lightHsl.h, s: curLightS, l: curLightL });
+  }
+
+  const fallbackDark = "#121216";
+  const fallbackLight = "#FAFAFA";
+  return {
+    dark: fallbackDark,
+    light: fallbackLight,
+    adjusted: true,
+    originalRatio,
+    resolvedRatio: getContrastRatio(fallbackDark, fallbackLight),
+  };
+}
+
+/**
+ * Lost 'trillend contrast' op door de helderheid/verzadiging van de steunkleur
+ * licht te verschuiven terwijl de kleurtint (hue) behouden blijft.
+ */
+export function fixVibratingAccent(primaryHex: string, accentHex: string): string {
+  const pHsl = hexToHsl(primaryHex);
+  const aHsl = hexToHsl(accentHex);
+
+  const targetL = pHsl.l >= 48 ? Math.max(20, pHsl.l - 28) : Math.min(82, pHsl.l + 28);
+  const targetS = Math.min(aHsl.s, 78);
+  return hslToHex({ h: aHsl.h, s: targetS, l: targetL });
+}
+
+/**
+ * Leidt twee diepe, contrastrijke banner-tinten af uit de gekozen donkere kleur en hoofdkleur
+ * zodat witte tekst op stap-headers altijd >= 10:1 leesbaarheid behoudt.
+ */
+export function deriveDarkBannerPair(
+  darkHex: string,
+  primaryHex: string
+): { from: string; to: string } {
+  const pHsl = hexToHsl(primaryHex);
+  const dHsl = hexToHsl(darkHex);
+  const from = hslToHex({
+    h: pHsl.s > 12 ? pHsl.h : dHsl.h,
+    s: Math.min(Math.max(pHsl.s, 20), 46),
+    l: 14,
+  });
+  const to = hslToHex({
+    h: dHsl.s > 10 ? dHsl.h : pHsl.h,
+    s: Math.min(Math.max(dHsl.s, 18), 42),
+    l: 8,
+  });
+  return { from, to };
 }
 
 // Checkt of twee kleuren 'trillend contrast' veroorzaken (hoog verzadigd en ongeveer gelijke luminantie)
@@ -328,8 +476,9 @@ export function getBestTextColor(
   }
 
   // Noodoplossing uit het boek (Sectie 5.4): als geen van beide 4,5:1 haalt
+  // Wiskundig garandeert max(contrast(#FFFFFF), contrast(#000000)) >= 4.58:1 voor elke RGB-kleur!
   const ratioPureWhite = getContrastRatio(bgHex, "#FFFFFF");
-  const ratioPureBlack = getContrastRatio(bgHex, "#111111");
+  const ratioPureBlack = getContrastRatio(bgHex, "#000000");
 
   if (ratioPureWhite >= ratioPureBlack) {
     return {
@@ -340,7 +489,7 @@ export function getBestTextColor(
     };
   } else {
     return {
-      textColor: "#111111",
+      textColor: "#000000",
       ratio: ratioPureBlack,
       isFallback: true,
       warning: "Op deze kleur haalt geen van je tekstkleuren de 4,5:1 contrastnorm. We gebruiken puur zwart als veilige noodoplossing."

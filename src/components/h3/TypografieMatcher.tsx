@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { TypographyData, ColorPaletteData } from "./types";
+import { getBestTextColor, getReadableBrandColor } from "@/lib/color/colorUtils";
 import { 
   Type, 
   Sparkles, 
@@ -120,14 +121,17 @@ export function TypografieMatcher({
     ? FONTS 
     : FONTS.filter(f => f.category === activeCategory);
 
+  const bannerTextColor = getBestTextColor(colors.primary, colors.dark, colors.light).textColor;
+  const bannerAccentColor = getReadableBrandColor(colors.accent || colors.primary, colors.primary, 4.5);
+
   return (
     <div className="space-y-8 animate-fadeIn">
       
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-accent block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark block mb-1">
               Stap 4 • Hoofdstuk 3: De Visuele Identiteit
             </span>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -141,7 +145,7 @@ export function TypografieMatcher({
           <button
             type="button"
             onClick={() => setShowExplanation(!showExplanation)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-accent"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-on-dark"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showExplanation ? "Verberg Fontgids" : "Fontgids uit het boek"}</span>
@@ -153,7 +157,7 @@ export function TypografieMatcher({
         {showExplanation && (
           <div className="mt-5 pt-4 border-t border-white/15 grid sm:grid-cols-3 gap-4 text-xs text-white/90 bg-black/40 p-4 rounded-xl">
             <div>
-              <span className="font-bold text-brand-accent block mb-1">1. Serif (met schreven):</span>
+              <span className="font-bold text-brand-on-dark block mb-1">1. Serif (met schreven):</span>
               <p className="opacity-80 leading-relaxed">
                 Klassiek, gezag, geschiedenis en luxe. Geeft een gevoel van traditie en betrouwbaarheid.
               </p>
@@ -225,7 +229,7 @@ export function TypografieMatcher({
               onClick={() => setActiveCategory(cat.id as any)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeCategory === cat.id
-                  ? "bg-[#dfb25a] text-black shadow-sm font-black"
+                  ? "bg-gradient-brand text-[var(--on-primary)] shadow-sm font-black"
                   : "bg-black/5 dark:bg-white/5 opacity-75 hover:opacity-100"
               }`}
             >
@@ -245,49 +249,52 @@ export function TypografieMatcher({
               onClick={() => handleSelectHeading(f.name)}
               className={`rounded-2xl p-5 border-2 cursor-pointer transition-all flex flex-col justify-between relative overflow-hidden shadow-md group ${
                 isSelected
-                  ? "ring-4 ring-[#dfb25a] border-[var(--brand-primary-start)] scale-[1.01]"
+                  ? "ring-4 ring-[var(--brand-primary-start)]/45 border-[var(--brand-primary-start)] scale-[1.01]"
                   : "border-black/15 hover:border-[var(--brand-primary-start)]/60 hover:shadow-xl"
               }`}
-              style={{ backgroundColor: colors.primary, color: colors.light }}
+              style={{ backgroundColor: colors.primary, color: bannerTextColor }}
             >
               {isSelected && (
-                <div className="absolute top-3 right-3 bg-[#dfb25a] text-black px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-md z-10">
+                <div className="absolute top-3 right-3 bg-gradient-brand text-[var(--on-primary)] px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-md z-10">
                   <Check className="w-3 h-3" /> Gekozen Titel Font
                 </div>
               )}
 
               {/* Banner Top Info */}
-              <div className="flex justify-between items-center mb-3 pb-2 border-b border-white/15">
-                <span className="text-[11px] font-mono uppercase tracking-wider font-bold opacity-75">
+              <div className="flex justify-between items-center mb-3 pb-2 border-b border-current/20">
+                <span className="text-[11px] font-mono uppercase tracking-wider font-bold opacity-80">
                   {f.name} • {f.vibe}
                 </span>
-                <span className="text-[10px] opacity-60 italic">{f.idealFor}</span>
+                <span className="text-[10px] opacity-70 italic">{f.idealFor}</span>
               </div>
 
               {/* Grote Titel in dit specifieke font */}
               <div className="my-3">
                 <h3 
-                  className="text-xl sm:text-2xl font-black leading-tight drop-shadow-sm"
+                  className="text-xl sm:text-2xl font-black leading-tight"
                   style={{ fontFamily: f.cssFamily }}
                 >
                   {headline}
                 </h3>
                 
-                {/* Ondertitel in gekozen sans-serif met letterspatiëring */}
+                {/* Ondertitel in gekozen sans-serif met gegarandeerd contrast */}
                 <p 
-                  className="text-[11px] font-bold tracking-[0.2em] uppercase mt-2 opacity-85"
-                  style={{ color: colors.accent }}
+                  className="text-[11px] font-bold tracking-[0.2em] uppercase mt-2"
+                  style={{ color: bannerAccentColor }}
                 >
                   {subline}
                 </p>
               </div>
 
               {/* Banner Voet */}
-              <div className="pt-3 border-t border-white/10 flex justify-between items-center text-[10px]">
-                <span className="opacity-75">
+              <div className="pt-3 border-t border-current/15 flex justify-between items-center text-[10px]">
+                <span className="opacity-80">
                   Geschikt voor headers, uithangbord &amp; visitekaartje
                 </span>
-                <span className="font-bold underline text-brand-accent group-hover:translate-x-0.5 transition-transform">
+                <span
+                  className="font-bold underline group-hover:translate-x-0.5 transition-transform"
+                  style={{ color: bannerAccentColor }}
+                >
                   {isSelected ? "Geselecteerd ✓" : "Kies dit lettertype →"}
                 </span>
               </div>

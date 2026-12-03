@@ -85,10 +85,10 @@ export function LogoGenerator({
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Header & Kleur/Zwart-wit Toggle */}
-      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#f0c975] block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark block mb-1">
               Stap 2 • Hoofdstuk 3: De Visuele Identiteit
             </span>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">

@@ -180,13 +180,13 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
     <div className="space-y-8 animate-fadeIn">
       
       {/* Introductie & Kop */}
-      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
         <div className="absolute -top-12 -right-12 w-48 h-48 bg-brand-soft rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-bold uppercase tracking-wider text-brand-accent">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark">
                 Stap 1 • Hoofdstuk 3: De Visuele Identiteit
               </span>
             </div>
@@ -194,7 +194,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
               Jouw LIJST: Wat WEL en wat NIET in je logo?
             </h1>
             <p className="text-white/80 text-sm mt-1 max-w-2xl">
-              Voor {companyName ? <strong className="text-brand-accent">{companyName}</strong> : "jouw onderneming"}. 
+              Voor {companyName ? <strong className="text-brand-on-dark">{companyName}</strong> : "jouw onderneming"}. 
               Voordat je met AI of een ontwerper aan de slag gaat, leg je eerst de grenzen vast.
               Kleur laten we nog bewust even weg: we focussen puur op de symbolen en sfeer.
             </p>
@@ -203,7 +203,7 @@ export function LogoLijst({ data, companyName, onChange, onNext }: LogoLijstProp
           <button
             type="button"
             onClick={() => setShowCafeDeBeer(!showCafeDeBeer)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-accent"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-on-dark"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showCafeDeBeer ? "Verberg Café De Beer" : "Voorbeeld Café De Beer"}</span>

@@ -27,7 +27,7 @@ import {
   X,
   Info
 } from "lucide-react";
-import { hexToRgb, hexToCmyk, getContrastRatio, getBestTextColor } from "@/lib/color/colorUtils";
+import { hexToRgb, hexToCmyk, getContrastRatio, getBestTextColor, getReadableBrandColor, getContrastGrade } from "@/lib/color/colorUtils";
 
 interface HuisstijlDocumentProps {
   data: H3Data;
@@ -131,6 +131,9 @@ export function HuisstijlDocument({
   const contrastDarkOnLight = getContrastRatio(dark, light);
   const contrastPrimaryOnLight = getContrastRatio(primary, light);
   const contrastAccentOnDark = getContrastRatio(accent, dark);
+  const darkLightGrade = getContrastGrade(contrastDarkOnLight);
+  const readablePrimaryOnLight = getReadableBrandColor(primary, light, 4.5);
+  const readableAccentOnLight = getReadableBrandColor(accent, light, 4.5);
 
   const handlePrint = () => {
     window.print();
@@ -547,13 +550,13 @@ DE 5 GOUDEN VRAGEN:
                     </div>
                     <div 
                       className="font-extrabold text-base tracking-tight"
-                      style={{ color: primary, fontFamily: data.typography.headingFont }}
+                      style={{ color: readablePrimaryOnLight, fontFamily: data.typography.headingFont }}
                     >
                       {companyName}
                     </div>
                     <div 
                       className="text-[10px] tracking-widest uppercase font-bold"
-                      style={{ color: accent, fontFamily: data.typography.bodyFont }}
+                      style={{ color: readableAccentOnLight, fontFamily: data.typography.bodyFont }}
                     >
                       {subtitle}
                     </div>
@@ -608,7 +611,7 @@ DE 5 GOUDEN VRAGEN:
                 <div className="font-mono font-black text-sm text-slate-900">{primary}</div>
                 <div className="text-[11px] text-slate-600 font-mono">RGB: {primaryRgb.r}, {primaryRgb.g}, {primaryRgb.b}</div>
                 <div className="text-[10px] text-slate-500 font-mono">CMYK: {primaryCmyk.c}/{primaryCmyk.m}/{primaryCmyk.y}/{primaryCmyk.k}</div>
-                <div className="text-[10px] text-emerald-600 font-bold pt-1">
+                <div className={`text-[10px] font-bold pt-1 ${contrastPrimaryOnLight >= 4.5 ? "text-emerald-600" : "text-amber-600"}`}>
                   Contrast: {contrastPrimaryOnLight}:1 (op licht)
                 </div>
               </div>
@@ -636,7 +639,7 @@ DE 5 GOUDEN VRAGEN:
                 <div className="font-mono font-black text-sm text-slate-900">{accent}</div>
                 <div className="text-[11px] text-slate-600 font-mono">RGB: {accentRgb.r}, {accentRgb.g}, {accentRgb.b}</div>
                 <div className="text-[10px] text-slate-500 font-mono">CMYK: {accentCmyk.c}/{accentCmyk.m}/{accentCmyk.y}/{accentCmyk.k}</div>
-                <div className="text-[10px] text-emerald-600 font-bold pt-1">
+                <div className={`text-[10px] font-bold pt-1 ${contrastAccentOnDark >= 4.5 ? "text-emerald-600" : "text-amber-600"}`}>
                   Contrast: {contrastAccentOnDark}:1 (op donker)
                 </div>
               </div>
@@ -656,7 +659,7 @@ DE 5 GOUDEN VRAGEN:
                   printColorAdjust: "exact" 
                 }}
               >
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-white/20 text-white backdrop-blur-sm">
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-black/45 text-white backdrop-blur-sm">
                   Zwart-vervanger
                 </span>
               </div>
@@ -664,8 +667,8 @@ DE 5 GOUDEN VRAGEN:
                 <div className="font-mono font-black text-sm text-slate-900">{dark}</div>
                 <div className="text-[11px] text-slate-600 font-mono">RGB: {darkRgb.r}, {darkRgb.g}, {darkRgb.b}</div>
                 <div className="text-[10px] text-slate-500 font-mono">CMYK: {darkCmyk.c}/{darkCmyk.m}/{darkCmyk.y}/{darkCmyk.k}</div>
-                <div className="text-[10px] text-emerald-600 font-bold pt-1">
-                  WCAG: {contrastDarkOnLight}:1 (AAA)
+                <div className={`text-[10px] font-bold pt-1 ${darkLightGrade.passesNormal ? "text-emerald-600" : "text-red-600"}`}>
+                  WCAG: {contrastDarkOnLight}:1 ({darkLightGrade.label})
                 </div>
               </div>
             </div>

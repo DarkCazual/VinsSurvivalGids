@@ -14,6 +14,9 @@
     --brand-primary-end: #a16e38;
     --brand-btn-bg: #c9922e;
     --brand-accent-text: #8c5a1e;
+    --brand-accent-on-dark: #f0c975;
+    --brand-header-from: #2a170b;
+    --brand-header-to: #160b06;
     --brand-soft-bg: rgba(161, 110, 56, 0.10);
     --brand-border: rgba(161, 110, 56, 0.28);
 
@@ -39,6 +42,9 @@
     --brand-primary-end: #c9922e;
     --brand-btn-bg: #e5b85c;
     --brand-accent-text: #f3cd7a;
+    --brand-accent-on-dark: #f3cd7a;
+    --brand-header-from: #2a170b;
+    --brand-header-to: #160b06;
     --brand-soft-bg: rgba(229, 184, 92, 0.16);
     --brand-border: rgba(229, 184, 92, 0.38);
     --on-primary: #1a0f08;
@@ -78,6 +84,17 @@
   .text-brand-accent {
     color: var(--brand-accent-text);
   }
+  /* Altijd scherp leesbaar op donkere stap-banners (zowel light als dark mode) */
+  .text-brand-on-dark {
+    color: var(--brand-accent-on-dark, #f0c975);
+  }
+  .bg-brand-banner {
+    background-image: linear-gradient(
+      135deg,
+      var(--brand-header-from, #2a170b),
+      var(--brand-header-to, #160b06)
+    );
+  }
   .bg-brand-soft {
     background-color: var(--brand-soft-bg);
   }
@@ -90,6 +107,33 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Strakke kleur-sliders (Chrome, Edge, Safari, Firefox) */
+  .color-range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 2.5px solid #1a0f08;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .color-range-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
+  .color-range-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 2.5px solid #1a0f08;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.12s ease;
   }
 }
 

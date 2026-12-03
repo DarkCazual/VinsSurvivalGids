@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { H3Data } from "./types";
+import { getBestTextColor, getReadableBrandColor } from "@/lib/color/colorUtils";
 import { Sparkles, ArrowRight, X, Crown, CheckCircle2 } from "lucide-react";
 
 interface BrandRevealModalProps {
@@ -33,6 +34,9 @@ export function BrandRevealModal({
   const subtitle = data.logo.subtitle || "Koffie & Ambacht";
   const { primary, accent, dark, light } = data.colors;
   const logoUrl = data.colors.recoloredLogoUrl || data.logo.selectedLogoUrl;
+  const textOnLight = getBestTextColor(light, dark, light).textColor;
+  const textOnPrimary = getBestTextColor(primary, dark, light).textColor;
+  const readablePrimaryOnLight = getReadableBrandColor(primary, light, 4.5);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-fadeIn">
@@ -79,7 +83,7 @@ export function BrandRevealModal({
           className="p-8 rounded-2xl border border-white/15 shadow-inner relative overflow-hidden transition-all duration-700"
           style={{ 
             backgroundColor: light,
-            color: dark 
+            color: textOnLight 
           }}
         >
           <div className="space-y-4">
@@ -95,7 +99,7 @@ export function BrandRevealModal({
               ) : (
                 <div 
                   className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl shadow-lg"
-                  style={{ backgroundColor: primary, color: light }}
+                  style={{ backgroundColor: primary, color: textOnPrimary }}
                 >
                   {companyName.charAt(0)}
                 </div>
@@ -108,7 +112,7 @@ export function BrandRevealModal({
                 className="text-2xl sm:text-3xl font-extrabold tracking-tight"
                 style={{ 
                   fontFamily: data.typography.headingFont,
-                  color: primary
+                  color: readablePrimaryOnLight
                 }}
               >
                 {companyName}
@@ -120,7 +124,7 @@ export function BrandRevealModal({
                 style={{ 
                   fontFamily: data.typography.bodyFont,
                   letterSpacing: "0.15em",
-                  color: dark,
+                  color: textOnLight,
                   opacity: 0.8
                 }}
               >
@@ -132,19 +136,19 @@ export function BrandRevealModal({
 
           {/* 4 Merkkleuren bolletjes onderin de kaart */}
           <div className="pt-6 flex justify-center items-center gap-3 border-t border-black/10 mt-6">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: dark }}>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: textOnLight }}>
               <span className="w-4 h-4 rounded-full shadow-sm" style={{ backgroundColor: primary }} />
               <span>{primary}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: dark }}>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: textOnLight }}>
               <span className="w-4 h-4 rounded-full shadow-sm" style={{ backgroundColor: accent }} />
               <span>{accent}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: dark }}>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: textOnLight }}>
               <span className="w-4 h-4 rounded-full shadow-sm" style={{ backgroundColor: dark }} />
               <span>{dark}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: dark }}>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: textOnLight }}>
               <span className="w-4 h-4 rounded-full border border-black/20 shadow-sm" style={{ backgroundColor: light }} />
               <span>{light}</span>
             </div>

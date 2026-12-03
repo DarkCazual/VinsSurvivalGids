@@ -119,10 +119,10 @@ export function FotografiePatronen({
     <div className="space-y-8 animate-fadeIn">
       
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#2a170b] to-[#160b06] border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-accent block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark block mb-1">
               Stap 5 • Hoofdstuk 3: De Visuele Identiteit
             </span>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -136,7 +136,7 @@ export function FotografiePatronen({
           <button
             type="button"
             onClick={() => setShowExplanation(!showExplanation)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-accent"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-on-dark"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showExplanation ? "Verberg Beeldregels" : "Beeldregels uit het boek"}</span>
@@ -148,7 +148,7 @@ export function FotografiePatronen({
         {showExplanation && (
           <div className="mt-5 pt-4 border-t border-white/15 grid sm:grid-cols-3 gap-4 text-xs text-white/90 bg-black/40 p-4 rounded-xl">
             <div>
-              <span className="font-bold text-brand-accent block mb-1">1. Mensen en Expressie:</span>
+              <span className="font-bold text-brand-on-dark block mb-1">1. Mensen en Expressie:</span>
               <p className="opacity-80 leading-relaxed">
                 Kies bewust: warm en toegankelijk lachend, of gefocust, serieus en vakkundig aan het werk.
               </p>

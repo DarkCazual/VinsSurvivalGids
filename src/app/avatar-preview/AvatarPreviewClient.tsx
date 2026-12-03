@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useTheme } from "next-themes";
 import { PersonaWizard } from "@/components/persona/PersonaWizard";
 import { AvatarDisplay } from "@/components/persona/AvatarDisplay";
 import { PersonaData, DEFAULT_PERSONA } from "@/components/persona/types";
 import { LogoGenerator } from "@/components/h3/LogoGenerator";
-import { DEFAULT_H3_DATA, LogoGeneratorData } from "@/components/h3/types";
+import { KleurenPalet } from "@/components/h3/KleurenPalet";
+import { DEFAULT_H3_DATA, LogoGeneratorData, ColorPaletteData } from "@/components/h3/types";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { applyBrandPaletteToRoot, clearBrandThemeFromRoot } from "@/components/BrandThemeSync";
+import { Eye, EyeOff } from "lucide-react";
 
 const SAMPLE_COMBINATIONS: { label: string; patch: Partial<PersonaData> }[] = [
   { label: "Man • Hoog • Vakman", patch: { name: "Bram", gender: "man", ageGroup: "26-40", incomeLevel: "hoog", jobSector: "vakman" } },
@@ -24,22 +28,54 @@ const SAMPLE_COMBINATIONS: { label: string; patch: Partial<PersonaData> }[] = [
 ];
 
 export function AvatarPreviewClient() {
-  const [view, setView] = useState<"studio" | "grid" | "logos">("logos");
+  const { resolvedTheme } = useTheme();
+  const [view, setView] = useState<"colors" | "logos" | "studio" | "grid">("colors");
   const [logoData, setLogoData] = useState<LogoGeneratorData>(DEFAULT_H3_DATA.logo);
+  const [colorData, setColorData] = useState<ColorPaletteData>(DEFAULT_H3_DATA.colors);
+  const [applyToPlatform, setApplyToPlatform] = useState(false);
+
+  // Pas gekozen kleuren live toe op de hele preview-pagina om platform-contrast direct te testen
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const root = document.documentElement;
+    if (applyToPlatform) {
+      const isDark = root.classList.contains("dark") || resolvedTheme === "dark";
+      applyBrandPaletteToRoot(root, colorData, isDark);
+    } else {
+      clearBrandThemeFromRoot(root);
+    }
+
+    return () => {
+      if (!applyToPlatform) {
+        clearBrandThemeFromRoot(root);
+      }
+    };
+  }, [applyToPlatform, colorData, resolvedTheme]);
 
   return (
-    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-16">
-      <header className="border-b border-black/10 dark:border-white/10 bg-[var(--surface)]/90 backdrop-blur-md sticky top-0 z-40">
+    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-16 transition-colors duration-300">
+      <header className="border-b border-black/10 dark:border-white/10 bg-[var(--section-bg)]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider text-brand-accent block">
               Lokale Testmodus (zonder login)
             </span>
-            <h1 className="text-base font-black">Persona Studio &amp; Logo Preview</h1>
+            <h1 className="text-base font-black">Kleurenpalet, Logo&apos;s &amp; Persona Preview</h1>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-xl bg-[var(--section-bg)] p-1 border border-black/10 dark:border-white/10 text-xs font-bold">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex rounded-xl bg-[var(--surface)] p-1 border border-black/10 dark:border-white/10 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setView("colors")}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  view === "colors"
+                    ? "bg-gradient-brand text-[var(--on-primary)]"
+                    : "opacity-75 hover:opacity-100"
+                }`}
+              >
+                Kleurenpalet &amp; Wiel
+              </button>
               <button
                 type="button"
                 onClick={() => setView("logos")}
@@ -74,19 +110,45 @@ export function AvatarPreviewClient() {
                 12 Avatars
               </button>
             </div>
+
+            {view === "colors" && (
+              <button
+                type="button"
+                onClick={() => setApplyToPlatform((v) => !v)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                  applyToPlatform
+                    ? "bg-gradient-brand text-[var(--on-primary)] border-transparent font-black"
+                    : "bg-[var(--surface)] border-black/15 dark:border-white/15 opacity-85 hover:opacity-100"
+                }`}
+              >
+                {applyToPlatform ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{applyToPlatform ? "Mijn stijl LIVE" : "Test op platform"}</span>
+              </button>
+            )}
+
             <ThemeToggle />
           </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        {view === "logos" ? (
+        {view === "colors" ? (
+          <KleurenPalet
+            data={colorData}
+            companyName="Vin's Survival Gids"
+            selectedLogoType={logoData.selectedLogoType}
+            logoUrl={logoData.selectedLogoUrl}
+            onChange={setColorData}
+            onNext={() => {}}
+            onBack={() => setView("logos")}
+          />
+        ) : view === "logos" ? (
           <LogoGenerator
             data={logoData}
             lijst={DEFAULT_H3_DATA.lijst}
             companyName="Vin's Survival Gids"
             onChange={setLogoData}
-            onNext={() => {}}
+            onNext={() => setView("colors")}
             onBack={() => {}}
           />
         ) : view === "studio" ? (
