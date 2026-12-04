@@ -7,6 +7,7 @@ interface ProgressRow extends RowDataPacket {
   h1_data: string | null;
   h2_data: string | null;
   h3_data: string | null;
+  h5_data: string | null;
   brand_name: string | null;
   custom_style_active: number;
 }
@@ -30,7 +31,7 @@ export async function GET() {
     await ensureSchema();
     const pool = getPool();
     const [rows] = await pool.execute<ProgressRow[]>(
-      "SELECT h1_data, h2_data, h3_data, brand_name, custom_style_active FROM user_progress WHERE user_id = ? LIMIT 1",
+      "SELECT h1_data, h2_data, h3_data, h5_data, brand_name, custom_style_active FROM user_progress WHERE user_id = ? LIMIT 1",
       [user.id]
     );
 
@@ -39,6 +40,7 @@ export async function GET() {
         h1: null,
         h2: null,
         h3: null,
+        h5: null,
         brandName: "",
         customStyleActive: false,
       });
@@ -49,6 +51,7 @@ export async function GET() {
       h1: safeJsonParse(row.h1_data),
       h2: safeJsonParse(row.h2_data),
       h3: safeJsonParse(row.h3_data),
+      h5: safeJsonParse(row.h5_data),
       brandName: row.brand_name || "",
       customStyleActive: Boolean(row.custom_style_active),
     });
@@ -72,6 +75,7 @@ export async function PUT(request: Request) {
       h1?: unknown;
       h2?: unknown;
       h3?: unknown;
+      h5?: unknown;
       brandName?: string;
       customStyleActive?: boolean;
     };
@@ -99,6 +103,10 @@ export async function PUT(request: Request) {
     if (body.h3 !== undefined) {
       updates.push("h3_data = ?");
       params.push(body.h3 === null ? null : JSON.stringify(body.h3));
+    }
+    if (body.h5 !== undefined) {
+      updates.push("h5_data = ?");
+      params.push(body.h5 === null ? null : JSON.stringify(body.h5));
     }
     if (body.brandName !== undefined) {
       updates.push("brand_name = ?");

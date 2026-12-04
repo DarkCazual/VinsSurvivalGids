@@ -85,7 +85,7 @@ export function LogoGenerator({
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Header & Kleur/Zwart-wit Toggle */}
-      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark block mb-1">
@@ -94,21 +94,21 @@ export function LogoGenerator({
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               De 7 Logo Archetypes
             </h1>
-            <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+            <p className="opacity-85 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
               Bekijk de 7 officiële bekende voorbeelden en kies welk logo-type het beste past bij jouw
               onderneming. Hierna kies je eerst je kleurenpalet en lettertype.
             </p>
           </div>
 
           {/* Kleur / Zwart-wit Schakelaar (werkt op alle 7 logo's incl. Vin's Mascotte) */}
-          <div className="flex items-center gap-2 p-1.5 rounded-xl bg-black/40 border border-white/10 shrink-0">
+          <div className="flex items-center gap-2 p-1.5 rounded-xl bg-brand-banner-pill border shrink-0">
             <button
               type="button"
               onClick={() => setColorMode("brand")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 !isBw
                   ? "bg-gradient-brand text-[var(--on-primary)] font-black shadow-sm"
-                  : "text-white/75 hover:text-white"
+                  : "opacity-75 hover:opacity-100"
               }`}
             >
               <Palette className="w-3.5 h-3.5" />
@@ -121,7 +121,7 @@ export function LogoGenerator({
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 isBw
                   ? "bg-white text-black font-black shadow-sm"
-                  : "text-white/75 hover:text-white"
+                  : "opacity-75 hover:opacity-100"
               }`}
             >
               <span>Zwart-wit</span>

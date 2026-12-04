@@ -7,7 +7,10 @@ import { AvatarDisplay } from "@/components/persona/AvatarDisplay";
 import { PersonaData, DEFAULT_PERSONA } from "@/components/persona/types";
 import { LogoGenerator } from "@/components/h3/LogoGenerator";
 import { KleurenPalet } from "@/components/h3/KleurenPalet";
-import { DEFAULT_H3_DATA, LogoGeneratorData, ColorPaletteData } from "@/components/h3/types";
+import { SchrijfstijlTool } from "@/components/h3/SchrijfstijlTool";
+import { SitemapMaker } from "@/components/h5/SitemapMaker";
+import { DEFAULT_H3_DATA, LogoGeneratorData, ColorPaletteData, ToneOfVoiceData } from "@/components/h3/types";
+import { DEFAULT_H5_DATA, H5Data } from "@/components/h5/types";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { applyBrandPaletteToRoot, clearBrandThemeFromRoot } from "@/components/BrandThemeSync";
 import { Eye, EyeOff } from "lucide-react";
@@ -29,42 +32,65 @@ const SAMPLE_COMBINATIONS: { label: string; patch: Partial<PersonaData> }[] = [
 
 export function AvatarPreviewClient() {
   const { resolvedTheme } = useTheme();
-  const [view, setView] = useState<"colors" | "logos" | "studio" | "grid">("colors");
+  const [view, setView] = useState<"sitemap" | "tone" | "colors" | "logos" | "studio" | "grid">("sitemap");
   const [logoData, setLogoData] = useState<LogoGeneratorData>(DEFAULT_H3_DATA.logo);
   const [colorData, setColorData] = useState<ColorPaletteData>(DEFAULT_H3_DATA.colors);
+  const [toneData, setToneData] = useState<ToneOfVoiceData>(DEFAULT_H3_DATA.toneOfVoice);
+  const [h5Data, setH5Data] = useState<H5Data>(DEFAULT_H5_DATA);
   const [applyToPlatform, setApplyToPlatform] = useState(false);
 
-  // Pas gekozen kleuren live toe op de hele preview-pagina om platform-contrast direct te testen
+  // Pas gekozen kleuren live toe op de hele preview-pagina (licht/donker wordt bepaald door de hoofdkleur!)
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
     if (applyToPlatform) {
-      const isDark = root.classList.contains("dark") || resolvedTheme === "dark";
-      applyBrandPaletteToRoot(root, colorData, isDark);
+      applyBrandPaletteToRoot(root, colorData);
     } else {
-      clearBrandThemeFromRoot(root);
+      clearBrandThemeFromRoot(root, resolvedTheme);
     }
 
     return () => {
       if (!applyToPlatform) {
-        clearBrandThemeFromRoot(root);
+        clearBrandThemeFromRoot(root, resolvedTheme);
       }
     };
   }, [applyToPlatform, colorData, resolvedTheme]);
 
   return (
-    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-16 transition-colors duration-300">
-      <header className="border-b border-black/10 dark:border-white/10 bg-[var(--section-bg)]/90 backdrop-blur-md sticky top-0 z-40">
+    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-16 print:min-h-0 print:bg-white print:text-slate-900 print:pb-0 transition-colors duration-300">
+      <header className="print:hidden border-b border-black/10 dark:border-white/10 bg-[var(--section-bg)]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider text-brand-accent block">
               Lokale Testmodus (zonder login)
             </span>
-            <h1 className="text-base font-black">Kleurenpalet, Logo&apos;s &amp; Persona Preview</h1>
+            <h1 className="text-base font-black">Sitemap, Schrijfstijl, Kleuren &amp; Persona Preview</h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-xl bg-[var(--surface)] p-1 border border-black/10 dark:border-white/10 text-xs font-bold">
+            <div className="flex flex-wrap rounded-xl bg-[var(--surface)] p-1 border border-black/10 dark:border-white/10 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setView("sitemap")}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  view === "sitemap"
+                    ? "bg-gradient-brand text-[var(--on-primary)]"
+                    : "opacity-75 hover:opacity-100"
+                }`}
+              >
+                H5: Sitemap Maker
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("tone")}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  view === "tone"
+                    ? "bg-gradient-brand text-[var(--on-primary)]"
+                    : "opacity-75 hover:opacity-100"
+                }`}
+              >
+                Schrijfstijl
+              </button>
               <button
                 type="button"
                 onClick={() => setView("colors")}
@@ -111,7 +137,7 @@ export function AvatarPreviewClient() {
               </button>
             </div>
 
-            {view === "colors" && (
+            {(view === "sitemap" || view === "colors" || view === "tone") && (
               <button
                 type="button"
                 onClick={() => setApplyToPlatform((v) => !v)}
@@ -131,8 +157,23 @@ export function AvatarPreviewClient() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        {view === "colors" ? (
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 print:max-w-none print:px-0 print:pt-0">
+        {view === "sitemap" ? (
+          <SitemapMaker
+            data={h5Data}
+            companyName="Vin's Survival Gids"
+            onChange={setH5Data}
+          />
+        ) : view === "tone" ? (
+          <SchrijfstijlTool
+            data={toneData}
+            companyName="Vin's Survival Gids"
+            sfeerWoorden={["Nuchter", "Eerlijk", "Praktisch"]}
+            onChange={setToneData}
+            onNext={() => setView("colors")}
+            onBack={() => setView("colors")}
+          />
+        ) : view === "colors" ? (
           <KleurenPalet
             data={colorData}
             companyName="Vin's Survival Gids"

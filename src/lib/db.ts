@@ -63,6 +63,7 @@ export async function ensureSchema(): Promise<void> {
           h1_data LONGTEXT NULL,
           h2_data LONGTEXT NULL,
           h3_data LONGTEXT NULL,
+          h5_data LONGTEXT NULL,
           brand_name VARCHAR(255) NULL,
           custom_style_active TINYINT(1) NOT NULL DEFAULT 0,
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -71,6 +72,19 @@ export async function ensureSchema(): Promise<void> {
             ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
       `);
+
+      // Veilige automatische migratie voor bestaande Plesk-databases zonder h5_data kolom
+      const [h5Col] = await pool.execute<mysql.RowDataPacket[]>(
+        `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = 'user_progress'
+           AND COLUMN_NAME = 'h5_data'`
+      );
+      if (h5Col.length === 0) {
+        await pool.execute(
+          `ALTER TABLE user_progress ADD COLUMN h5_data LONGTEXT NULL AFTER h3_data`
+        );
+      }
     })().catch((err) => {
       // Reset zodat een volgende poging opnieuw kan initialiseren na een tijdelijke fout
       global.__vsgSchemaReady = undefined;

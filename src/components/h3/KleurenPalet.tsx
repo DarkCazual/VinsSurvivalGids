@@ -19,7 +19,6 @@ import {
   ensureAccessibleDarkLight,
   getBestTextColor,
   getReadableBrandColor,
-  getVisibleButtonColor,
   mixHex,
   extractColorsFromImage,
 } from "@/lib/color/colorUtils";
@@ -138,8 +137,17 @@ function SafeHexInput({
   );
 }
 
-function ContrastBadge({ ratio }: { ratio: number }) {
+function ContrastBadge({ ratio, soft = false }: { ratio: number; soft?: boolean }) {
   const grade = getContrastGrade(ratio);
+
+  if (soft && !grade.passesNormal) {
+    return (
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap bg-black/5 dark:bg-white/10 text-[var(--text)] opacity-85 border-black/15 dark:border-white/20">
+        {ratio.toFixed(1)}:1 ({ratio < 3.0 ? "Toon-op-toon ✓" : "Grote tekst ✓"})
+      </span>
+    );
+  }
+
   const styles =
     grade.level === "aaa" || grade.level === "aa"
       ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
@@ -501,21 +509,41 @@ export function KleurenPalet({
   const darkHsl = hexToHsl(dark);
   const lightHsl = hexToHsl(light);
 
-  // Live preview berekende kleuren (exact hoe het platform ze veilig toepast!)
+  // Live preview berekende kleuren (puur wit + wit-vervanger in licht; zwart-vervanger + hoofdkleur in donker zonder rare mengkleuren!)
   const isPreviewDark = previewMode === "dark";
-  const previewBg = isPreviewDark ? dark : light;
+  const isPrimaryDark = getContrastRatio("#FFFFFF", primary) >= 4.5;
+  const primaryDarkCard = isPrimaryDark ? primary : mixHex(dark, "#FFFFFF", 0.91);
+
+  const previewBg = isPreviewDark ? dark : "#FFFFFF";
   const previewCardBg = isPreviewDark
-    ? mixHex(dark, light, 0.85)
-    : mixHex(light, dark, 0.92);
-  const previewText = isPreviewDark ? light : dark;
-  const previewHeadingColor = getReadableBrandColor(primary, previewBg, 4.5);
-  const previewPrimaryBtnBg = getVisibleButtonColor(primary, previewCardBg, isPreviewDark);
-  const previewPrimaryBtnText = getBestTextColor(previewPrimaryBtnBg, dark, light).textColor;
-  const previewAccentBtnBg = getVisibleButtonColor(accent, previewCardBg, isPreviewDark);
-  const previewAccentBtnText = getBestTextColor(previewAccentBtnBg, dark, light).textColor;
+    ? primaryDarkCard
+    : light.toUpperCase() === "#FFFFFF"
+    ? "#F4F5F7"
+    : light;
+  const previewText = isPreviewDark ? "#FFFFFF" : dark;
+  const previewHeadingColor = isPreviewDark
+    ? getReadableBrandColor(isPrimaryDark ? accent : primary, previewCardBg, 4.5)
+    : getReadableBrandColor(
+        getContrastRatio(primary, previewBg) >= getContrastRatio(accent, previewBg)
+          ? primary
+          : accent,
+        previewBg,
+        4.5
+      );
+
+  // Knoppen tonen altijd de EXACTE gekozen hoofd- en steunkleur (nooit verminkt naar een andere kleur!)
+  const previewPrimaryBtnBg = primary;
+  const previewPrimaryBtnText = getBestTextColor(primary, dark, "#FFFFFF").textColor;
+  const previewPrimaryBorder =
+    getContrastRatio(primary, previewBg) < 2.2
+      ? `1.5px solid ${isPreviewDark ? "rgba(255,255,255,0.45)" : dark}`
+      : "none";
+
+  const previewAccentBtnBg = accent;
+  const previewAccentBtnText = getBestTextColor(accent, dark, "#FFFFFF").textColor;
   const previewAccentBorder =
-    getContrastRatio(previewAccentBtnBg, previewCardBg) < 3.0
-      ? `1.5px solid ${previewText}`
+    getContrastRatio(accent, previewBg) < 2.2
+      ? `1.5px solid ${isPreviewDark ? "rgba(255,255,255,0.45)" : dark}`
       : "none";
 
   const brandDisplayName = companyName || "Jouw Onderneming";
@@ -529,17 +557,17 @@ export function KleurenPalet({
 
   return (
     <div className="space-y-7 animate-fadeIn">
-      {/* Header Banner (contrast-proof op zowel standaard als eigen huisstijl) */}
-      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      {/* Header Banner (volgt exact de gekozen hoofdkleur met automatische contrasttekst) */}
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark block mb-1">
               Stap 3 • Hoofdstuk 3: De Visuele Identiteit
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               Het Kleurenpalet &amp; Interactief Kleurenwiel
             </h1>
-            <p className="text-white/85 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+            <p className="opacity-85 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
               Draai live aan het kleurenwiel, verfijn alle 4 huisstijlkleuren — inclusief je{" "}
               <strong>zwart-</strong> en <strong>wit-vervanger</strong> — en controleer direct het
               contrast op je live voorbeeld.
@@ -549,7 +577,7 @@ export function KleurenPalet({
           <button
             type="button"
             onClick={() => setShowPsychology(!showPsychology)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-on-dark shrink-0 cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-banner-pill hover:opacity-90 border text-xs font-bold transition-all text-brand-on-dark shrink-0 cursor-pointer"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showPsychology ? "Verberg Kleurenpsychologie" : "Kleurenpsychologie"}</span>
@@ -1364,6 +1392,7 @@ export function KleurenPalet({
                       style={{
                         backgroundColor: previewPrimaryBtnBg,
                         color: previewPrimaryBtnText,
+                        border: previewPrimaryBorder,
                       }}
                     >
                       Bekijk aanbod →
@@ -1588,10 +1617,10 @@ export function KleurenPalet({
                     Aa
                   </span>
                   <span className="text-[11px] truncate opacity-85">
-                    Hoofdkleur op Zwart-vervanger
+                    Hoofdkleur bij Zwart-vervanger
                   </span>
                 </div>
-                <ContrastBadge ratio={contrastPrimaryOnDark} />
+                <ContrastBadge ratio={contrastPrimaryOnDark} soft />
               </div>
             </div>
 

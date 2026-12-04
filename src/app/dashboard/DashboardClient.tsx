@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
 import { fetchAndHydrateProgress, saveProgressToServer } from "@/lib/progressClient";
-import { Lock, Sparkles, CheckCircle2, ArrowRight } from "lucide-react";
+import { Lock, Sparkles, CheckCircle2 } from "lucide-react";
 
 interface DashboardClientProps {
   userId: string;
@@ -16,7 +16,11 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
   const [h1Status, setH1Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
   const [h2Status, setH2Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
   const [h3Status, setH3Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
+  const [h5Status, setH5Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isCustomStyleActive, setIsCustomStyleActive] = useState(false);
+  const [hasCustomPalette, setHasCustomPalette] = useState(false);
+  const [brandMeta, setBrandMeta] = useState<{ companyName?: string; font?: string; primary?: string; accent?: string }>({});
 
   // Laad voortgang per gebruiker (eerst snel uit localStorage, daarna live sync vanuit Plesk DB)
   useEffect(() => {
@@ -32,7 +36,7 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
         localStorage.removeItem("vsg_h1_data_gast-gebruiker");
         localStorage.removeItem("vsg_h2_data_gast-gebruiker");
         localStorage.removeItem("vsg_brand_name_gast-gebruiker");
-      } catch {}
+      } catch { }
 
       try {
         const h1Raw = localStorage.getItem(`vsg_h1_data_${userId}`);
@@ -97,6 +101,22 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
           setH3Status("not_started");
         }
 
+        const h5Raw = localStorage.getItem(`vsg_h5_data_${userId}`);
+        if (h5Raw) {
+          const h5 = JSON.parse(h5Raw);
+          const pageList = Array.isArray(h5.pages) ? h5.pages : [];
+          const readyCount = pageList.filter((p: { status?: string }) => p.status === "klaar").length;
+          if (h5.isCompleted || (pageList.length >= 3 && readyCount >= 3)) {
+            setH5Status("completed");
+          } else if (pageList.length > 0 || Boolean(h5.domainName?.trim())) {
+            setH5Status("in_progress");
+          } else {
+            setH5Status("not_started");
+          }
+        } else {
+          setH5Status("not_started");
+        }
+
         const pref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
         setIsCustomStyleActive(pref === "true");
       } catch (e) {
@@ -131,17 +151,13 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
     }
   };
 
-  const [isCustomStyleActive, setIsCustomStyleActive] = useState(false);
-  const [hasCustomPalette, setHasCustomPalette] = useState(false);
-  const [brandMeta, setBrandMeta] = useState<{ companyName?: string; font?: string; primary?: string; accent?: string }>({});
-
   const toggleCustomStyle = () => {
     const next = !isCustomStyleActive;
     setIsCustomStyleActive(next);
     try {
       localStorage.setItem(`vsg_custom_style_active_${userId}`, String(next));
       window.dispatchEvent(new Event("vsg_brand_style_changed"));
-    } catch {}
+    } catch { }
     void saveProgressToServer({ customStyleActive: next });
   };
 
@@ -157,11 +173,10 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
               type="button"
               onClick={toggleCustomStyle}
               title="Wissel tussen de standaard stijl van het boek en jouw eigen huisstijl"
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs ${
-                isCustomStyleActive 
+              className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs ${isCustomStyleActive
                   ? "bg-gradient-brand text-[var(--on-primary)] border-transparent font-black shadow-sm"
                   : "bg-black/5 dark:bg-white/10 border-black/15 dark:border-white/15 opacity-90 hover:opacity-100"
-              }`}
+                }`}
             >
               <span>{isCustomStyleActive ? "👁️ Mijn stijl actief" : "👁️ Bekijk in mijn stijl"}</span>
             </button>
@@ -206,7 +221,7 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
       )}
 
       <main className="max-w-4xl mx-auto space-y-8">
-        
+
         {/* Voortgangsoverzicht */}
         <div className="grid gap-6 md:grid-cols-2">
 
@@ -241,11 +256,11 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
               href="/h1"
               className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-bold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all shadow-sm"
             >
-              {h1Status === "completed" 
-                ? "Open Hoofdstuk 1 (Bewerken) →" 
+              {h1Status === "completed"
+                ? "Open Hoofdstuk 1 (Bewerken) →"
                 : h1Status === "in_progress"
-                ? "Verder met Hoofdstuk 1 →"
-                : "Start Hoofdstuk 1 (Het Denkwerk) →"}
+                  ? "Verder met Hoofdstuk 1 →"
+                  : "Start Hoofdstuk 1 (Het Denkwerk) →"}
             </Link>
           </div>
 
@@ -314,9 +329,9 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
                     {h3Status === "completed" ? "Voltooid ✓" : h3Status === "in_progress" ? "In uitvoering ⏳" : "Klaar om te starten 🚀"}
                   </span>
                 </div>
-                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">Jouw LIJST, Logo &amp; Huisstijl</h2>
+                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">Logo, Huisstijl &amp; Schrijfstijl</h2>
                 <p className="text-sm opacity-80 mb-6 leading-relaxed">
-                  Stel je logo-eisen vast, genereer 7 logo-concepten, bouw je kleurenpalet en transformeer het platform naar jouw stijl.
+                  Stel je logo-eisen vast, kies kleuren en typografie, leg je tone of voice voor AI vast en bekijk je huisstijldocument.
                 </p>
               </div>
 
@@ -353,20 +368,58 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
             </div>
           )}
 
-        </div>
+          {/* Hoofdstuk 5: Website & Sitemap */}
+          {isH2Unlocked ? (
+            <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-md border-2 border-brand-soft relative overflow-hidden flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[var(--brand-primary-start)] animate-pulse" />
+                    Hoofdstuk 5 • Website Ondersteuning
+                  </span>
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft shrink-0">
+                    {h5Status === "completed" ? "Voltooid ✓" : h5Status === "in_progress" ? "In uitvoering ⏳" : "Klaar om te starten 🚀"}
+                  </span>
+                </div>
+                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">De Website Sitemap Maker</h2>
+                <p className="text-sm opacity-80 mb-6 leading-relaxed">
+                  Zet al je hoofdpagina&apos;s, subpagina&apos;s, doelen en knoppen overzichtelijk in een visuele boomstructuur en exporteer je paginaplan.
+                </p>
+              </div>
 
-        {/* Volgende fasen preview */}
-        <div className="grid gap-6 md:grid-cols-1 opacity-60">
-          <div className="bg-[var(--section-bg)] p-5 rounded-2xl border border-black/5 dark:border-white/5 flex justify-between items-center">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider opacity-60">Hoofdstuk 4</span>
-              <h3 className="font-bold text-sm text-[var(--text)]">Schrijfstijl voor AI</h3>
-              <p className="text-xs opacity-75 mt-0.5">Brand-voice, tone of voice &amp; contentprompts voor ChatGPT, Gemini en Claude.</p>
+              <Link
+                href="/h5"
+                className="inline-flex items-center justify-center gap-2 bg-gradient-brand text-[var(--on-primary)] px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-105 transition-all uppercase tracking-wider"
+              >
+                {h5Status === "completed" ? "Open Hoofdstuk 5 (Sitemap) →" : "Start Hoofdstuk 5 (Sitemap Maker) →"}
+              </Link>
             </div>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/5 font-bold border border-black/10 dark:border-white/10">
-              Binnenkort
-            </span>
-          </div>
+          ) : (
+            <div className="bg-[var(--section-bg)] opacity-80 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[11px] font-bold opacity-70 uppercase tracking-wider flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5" /> Hoofdstuk 5 • Website Ondersteuning
+                  </span>
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-80 font-bold border border-black/10 dark:border-white/10 shrink-0">
+                    Vergrendeld 🔒
+                  </span>
+                </div>
+                <h2 className="font-bold text-xl mb-1.5 text-[var(--text)]">De Website Sitemap Maker</h2>
+                <p className="text-sm opacity-75 mb-6 leading-relaxed">
+                  Rond eerst Hoofdstuk 1 af om je website-structuur, pagina&apos;s en subpagina&apos;s overzichtelijk uit te werken.
+                </p>
+              </div>
+
+              <Link
+                href="/h1"
+                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-semibold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all"
+              >
+                Rond eerst Hoofdstuk 1 af om te ontgrendelen →
+              </Link>
+            </div>
+          )}
+
         </div>
 
       </main>

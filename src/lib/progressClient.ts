@@ -4,6 +4,7 @@ export interface ProgressPayload {
   h1?: unknown;
   h2?: unknown;
   h3?: unknown;
+  h5?: unknown;
   brandName?: string;
   customStyleActive?: boolean;
 }
@@ -63,6 +64,18 @@ export async function fetchAndHydrateProgress(
       if (localH3) {
         try {
           migrationPatch.h3 = JSON.parse(localH3);
+          needsMigration = true;
+        } catch {}
+      }
+    }
+
+    if (data.h5 !== undefined && data.h5 !== null) {
+      localStorage.setItem(`vsg_h5_data_${userId}`, JSON.stringify(data.h5));
+    } else {
+      const localH5 = localStorage.getItem(`vsg_h5_data_${userId}`);
+      if (localH5) {
+        try {
+          migrationPatch.h5 = JSON.parse(localH5);
           needsMigration = true;
         } catch {}
       }

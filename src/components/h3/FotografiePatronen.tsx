@@ -119,7 +119,7 @@ export function FotografiePatronen({
     <div className="space-y-8 animate-fadeIn">
       
       {/* Header */}
-      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark block mb-1">
@@ -128,7 +128,7 @@ export function FotografiePatronen({
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               Fotografie &amp; Patronen: Jouw Beeldtaal
             </h1>
-            <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+            <p className="opacity-85 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
               Een consistente beeldstijl zorgt voor rust en herkenning. Stel hier je 3 gouden beeldregels in en kies 1 tot 3 sfeerfoto&apos;s voor je moodboard.
             </p>
           </div>
@@ -136,7 +136,7 @@ export function FotografiePatronen({
           <button
             type="button"
             onClick={() => setShowExplanation(!showExplanation)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-on-dark"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-banner-pill hover:opacity-90 border text-xs font-bold transition-all text-brand-on-dark cursor-pointer"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showExplanation ? "Verberg Beeldregels" : "Beeldregels uit het boek"}</span>
@@ -407,9 +407,9 @@ export function FotografiePatronen({
           type="button"
           onClick={onNext}
           disabled={!isReady}
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-brand text-[var(--on-primary)] font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-brand text-[var(--on-primary)] font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span>Naar Stap 6: Huisstijldocument &amp; Brand Reveal</span>
+          <span>Naar Stap 6: Schrijfstijl (Tone of Voice)</span>
           <span>→</span>
         </button>
       </div>

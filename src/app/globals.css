@@ -13,10 +13,16 @@
     --brand-primary-start: #c9922e;
     --brand-primary-end: #a16e38;
     --brand-btn-bg: #c9922e;
+    --brand-btn-border: transparent;
+    --brand-card-primary: #2a170b;
+    --brand-on-card-primary: #ffffff;
     --brand-accent-text: #8c5a1e;
     --brand-accent-on-dark: #f0c975;
     --brand-header-from: #2a170b;
     --brand-header-to: #160b06;
+    --brand-banner-text: #ffffff;
+    --brand-banner-pill-bg: rgba(255, 255, 255, 0.12);
+    --brand-banner-pill-border: rgba(255, 255, 255, 0.22);
     --brand-soft-bg: rgba(161, 110, 56, 0.10);
     --brand-border: rgba(161, 110, 56, 0.28);
 
@@ -41,10 +47,16 @@
     --brand-primary-start: #e5b85c;
     --brand-primary-end: #c9922e;
     --brand-btn-bg: #e5b85c;
+    --brand-btn-border: transparent;
+    --brand-card-primary: #2c1b11;
+    --brand-on-card-primary: #ffffff;
     --brand-accent-text: #f3cd7a;
     --brand-accent-on-dark: #f3cd7a;
     --brand-header-from: #2a170b;
     --brand-header-to: #160b06;
+    --brand-banner-text: #ffffff;
+    --brand-banner-pill-bg: rgba(255, 255, 255, 0.12);
+    --brand-banner-pill-border: rgba(255, 255, 255, 0.22);
     --brand-soft-bg: rgba(229, 184, 92, 0.16);
     --brand-border: rgba(229, 184, 92, 0.38);
     --on-primary: #1a0f08;
@@ -64,10 +76,11 @@
 }
 
 @layer utilities {
-  /* Strakke, egale merkkleur voor knoppen (geen rommelige kleurverlopen) */
+  /* Strakke, egale merkkleur voor knoppen (steunkleur bij eigen huisstijl, geen modderige verlopen) */
   .bg-gradient-brand {
     background-color: var(--brand-btn-bg, var(--brand-primary-start));
     background-image: none;
+    box-shadow: inset 0 0 0 1.5px var(--brand-btn-border, transparent);
   }
   .bg-gradient-brand:hover {
     filter: brightness(0.94);
@@ -94,6 +107,11 @@
       var(--brand-header-from, #2a170b),
       var(--brand-header-to, #160b06)
     );
+    color: var(--brand-banner-text, #ffffff);
+  }
+  .bg-brand-banner-pill {
+    background-color: var(--brand-banner-pill-bg, rgba(255, 255, 255, 0.12));
+    border-color: var(--brand-banner-pill-border, rgba(255, 255, 255, 0.22));
   }
   .bg-brand-soft {
     background-color: var(--brand-soft-bg);
@@ -144,13 +162,26 @@
     color-adjust: exact !important;
   }
 
+  html,
+  html.dark,
   body {
+    --surface: #ffffff !important;
+    --section-bg: #f8fafc !important;
+    --text: #0f172a !important;
     background-color: #ffffff !important;
-    color: #000000 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .print\:hidden {
     display: none !important;
+  }
+
+  .break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   @page {

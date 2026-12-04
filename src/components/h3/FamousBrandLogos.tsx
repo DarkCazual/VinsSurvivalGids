@@ -19,10 +19,10 @@ export const FAMOUS_BRAND_EXAMPLES: Record<LogoType, FamousBrandInfo> = {
     svgPath: "/brand-examples/apple.svg",
   },
   lettermerk: {
-    brand: "H&M",
+    brand: "HP",
     tagline: "Krachtige initialen als monogram",
-    why: "Hennes & Mauritz verkort tot twee herkenbare letters — direct sterk in één oogopslag.",
-    svgPath: "/brand-examples/hm.svg",
+    why: "Hewlett-Packard teruggebracht tot twee schuine, direct herkenbare letters in een cirkel.",
+    svgPath: "/brand-examples/hp.svg",
   },
   woordmerk: {
     brand: "Coca-Cola",
@@ -31,10 +31,10 @@ export const FAMOUS_BRAND_EXAMPLES: Record<LogoType, FamousBrandInfo> = {
     svgPath: "/brand-examples/cocacola.svg",
   },
   combinatiemerk: {
-    brand: "Levi's",
+    brand: "Burger King",
     tagline: "Beeldvorm & woordmerk gecombineerd",
-    why: "De rode vleugelvorm (Batwing) en het witte woordmerk versterken elkaar tot één onmisbaar geheel.",
-    svgPath: "/brand-examples/levis.svg",
+    why: "De twee burgerbroodjes en de dikke typografie vormen samen direct één herkenbare hamburger.",
+    svgPath: "/brand-examples/burgerking.svg",
   },
   embleem: {
     brand: "Warner Bros.",

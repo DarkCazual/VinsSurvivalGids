@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 export function LoginForm() {
@@ -14,6 +15,10 @@ export function LoginForm() {
   } | null>(null);
 
   const searchParams = useSearchParams();
+  const urlError = searchParams.get("error");
+  const activeMessage =
+    message ??
+    (urlError ? { text: decodeURIComponent(urlError), type: "error" as const } : null);
 
   // Verwijder legacy unscoped testdata en actieve huisstijl-koppeling zodat de inlogpagina altijd schoon is
   useEffect(() => {
@@ -28,14 +33,6 @@ export function LoginForm() {
       window.dispatchEvent(new Event("vsg_brand_style_changed"));
     } catch {}
   }, []);
-
-  // Lees eventuele foutmeldingen uit de OAuth callback URL (?error=...)
-  useEffect(() => {
-    const errorParam = searchParams.get("error");
-    if (errorParam) {
-      setMessage({ text: decodeURIComponent(errorParam), type: "error" });
-    }
-  }, [searchParams]);
 
   // Google Inloggen (rechtstreeks via eigen Plesk API route, zonder Supabase)
   const handleGoogleLogin = () => {
@@ -124,17 +121,17 @@ export function LoginForm() {
 
   return (
     <div className="space-y-4">
-      {message && (
+      {activeMessage && (
         <div
           className={`p-3 rounded-lg text-xs leading-relaxed ${
-            message.type === "success"
+            activeMessage.type === "success"
               ? "bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300 border border-green-500/20"
-              : message.type === "info"
+              : activeMessage.type === "info"
               ? "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-500/20"
               : "bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300 border border-red-500/20"
           }`}
         >
-          {message.text}
+          {activeMessage.text}
         </div>
       )}
 
@@ -276,6 +273,18 @@ export function LoginForm() {
           </button>
         </form>
       )}
+
+      <p className="text-[11px] opacity-70 leading-relaxed pt-2 border-t border-black/10 dark:border-white/10">
+        Door in te loggen of een account aan te maken ga je akkoord met de{" "}
+        <Link href="/voorwaarden" className="text-brand-accent font-semibold hover:underline">
+          algemene voorwaarden
+        </Link>{" "}
+        en lees je in de{" "}
+        <Link href="/privacy" className="text-brand-accent font-semibold hover:underline">
+          privacyverklaring
+        </Link>{" "}
+        hoe we met je gegevens omgaan.
+      </p>
     </div>
   );
 }

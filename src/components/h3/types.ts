@@ -14,7 +14,7 @@ export type ColorHarmony =
   | 'triadisch'
   | 'tetradisch';
 
-export type H3Tab = 'lijst' | 'generator' | 'kleuren' | 'typografie' | 'beeld' | 'huisstijl';
+export type H3Tab = 'lijst' | 'generator' | 'kleuren' | 'typografie' | 'beeld' | 'schrijfstijl' | 'huisstijl';
 
 export interface LogoLijstData {
   welTags: string[];
@@ -59,6 +59,26 @@ export interface BrandImageryData {
   iconStyle: 'lijn' | 'vlak';
 }
 
+export interface ToneOfVoiceRule {
+  niet: string;
+  wel: string;
+}
+
+export interface ToneOfVoiceData {
+  addressing: 'je' | 'u';
+  lengthStyle: 'kort' | 'uitgebreid';
+  humorStyle: 'humor' | 'zakelijk';
+  banEmDashes: boolean;
+  banRuleOfThree: boolean;
+  banMarketingBuzzwords: boolean;
+  banPassiveVoice: boolean;
+  banEnglishBuzzwords: boolean;
+  forbiddenWords: string[];
+  rules: ToneOfVoiceRule[];
+  sampleText: string;
+  isConfirmed: boolean;
+}
+
 export interface H3Data {
   companyName: string;
   lijst: LogoLijstData;
@@ -66,6 +86,7 @@ export interface H3Data {
   colors: ColorPaletteData;
   typography: TypographyData;
   imagery: BrandImageryData;
+  toneOfVoice: ToneOfVoiceData;
   isCompleted: boolean;
   isRevealed: boolean;
   updatedAt: string;
@@ -110,6 +131,25 @@ export const DEFAULT_H3_DATA: H3Data = {
     photos: [],
     patternUrl: null,
     iconStyle: "lijn",
+  },
+  toneOfVoice: {
+    addressing: "je",
+    lengthStyle: "kort",
+    humorStyle: "humor",
+    banEmDashes: true,
+    banRuleOfThree: true,
+    banMarketingBuzzwords: true,
+    banPassiveVoice: true,
+    banEnglishBuzzwords: true,
+    forbiddenWords: ["ontzorgen", "naadloos", "transformatie", "essentieel", "cruciaal"],
+    rules: [
+      {
+        niet: "Er kan door ons een vrijblijvende offerte worden opgesteld.",
+        wel: "We sturen je direct een duidelijke prijs.",
+      },
+    ],
+    sampleText: "",
+    isConfirmed: false,
   },
   isCompleted: false,
   isRevealed: false,

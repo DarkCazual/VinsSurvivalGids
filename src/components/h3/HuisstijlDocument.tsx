@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { H3Data, H3Tab } from "./types";
+import { H3Data, H3Tab, DEFAULT_H3_DATA } from "./types";
+import { buildToneOfVoicePrompt } from "./tonePromptBuilder";
 import { 
   Printer, 
   Sparkles, 
@@ -135,6 +136,12 @@ export function HuisstijlDocument({
   const readablePrimaryOnLight = getReadableBrandColor(primary, light, 4.5);
   const readableAccentOnLight = getReadableBrandColor(accent, light, 4.5);
 
+  const tone = data.toneOfVoice || DEFAULT_H3_DATA.toneOfVoice;
+  const aiTonePrompt = buildToneOfVoicePrompt(tone, companyName, {
+    sfeerWoorden: data.lijst.sfeerWoorden,
+    mode: "project",
+  });
+
   const handlePrint = () => {
     window.print();
   };
@@ -161,6 +168,12 @@ TYPOGRAFIE:
 - Koplettertype: ${data.typography.headingFont}
 - Broodtekst: ${data.typography.bodyFont}
 
+SCHRIJFSTIJL (TONE OF VOICE):
+- Aanspreekvorm: ${tone.addressing === "je" ? "Informeel (je/jouw)" : "Formeel (u/uw)"}
+- Zinslengte: ${tone.lengthStyle === "kort" ? "Kort en krachtig" : "Uitgebreid en adviserend"}
+- Toon: ${tone.humorStyle === "humor" ? "Humor en relativering" : "Strak en autoritair"}
+- Verboden woorden: ${tone.forbiddenWords.join(", ") || "Geen opgegeven"}
+
 DE 5 GOUDEN VRAGEN:
 1. Gevoel bij logo: ${designerNotes.emotie}
 2. Belangrijkste dragers: ${designerNotes.dragers}
@@ -178,25 +191,25 @@ DE 5 GOUDEN VRAGEN:
     <div className="space-y-6">
 
       {/* 1. PROMINENTE PLATFORM THEMA-SCHAKELAAR (PRINT:HIDDEN) */}
-      <div className="print:hidden p-5 sm:p-6 rounded-3xl border-2 transition-all shadow-md bg-[var(--section-bg)] border-[var(--brand-primary-start,#dfb25a)]/60">
+      <div className="print:hidden p-5 sm:p-6 rounded-3xl border-2 transition-all shadow-md bg-[var(--section-bg)] border-brand-soft">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1.5 max-w-xl">
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-[var(--brand-primary-start,#dfb25a)]/20 text-[var(--brand-primary-start,#dfb25a)] flex items-center justify-center font-bold">
-                🎨
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="w-8 h-8 rounded-xl bg-brand-soft text-brand-accent flex items-center justify-center font-bold border border-brand-soft">
+                <Palette className="w-4 h-4" />
               </span>
-              <h3 className="text-base sm:text-lg font-black text-[var(--text)] flex items-center gap-2">
-                Platform-Stijl: 
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
-                  isStyleLive 
-                    ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/30" 
-                    : "bg-black/10 dark:bg-white/10 text-[var(--text)] opacity-70"
+              <h3 className="text-base sm:text-lg font-black text-[var(--text)] flex items-center gap-2 flex-wrap">
+                Platform-Stijl:
+                <span className={`text-xs px-2.5 py-0.5 rounded-full font-black ${
+                  isStyleLive
+                    ? "bg-gradient-brand text-[var(--on-primary)]"
+                    : "bg-black/10 dark:bg-white/15 text-[var(--text)] opacity-80"
                 }`}>
-                  {isStyleLive ? "Jouw Huisstijl is LIVE! 🎉" : "Standaard Boekstijl"}
+                  {isStyleLive ? "Jouw Huisstijl is LIVE" : "Standaard Boekstijl"}
                 </span>
               </h3>
             </div>
-            <p className="text-xs sm:text-sm opacity-85 leading-relaxed text-[var(--text)]">
+            <p className="text-xs sm:text-sm opacity-90 leading-relaxed text-[var(--text)]">
               {isStyleLive ? (
                 <>
                   Het platform van <strong>Vin&apos;s Survival Gids</strong> (dashboard, navigatiebalken, knoppen, titels en achtergronden) is momenteel omgetoverd naar jouw hoofdkleur (<strong>{primary}</strong>), steunkleur (<strong>{accent}</strong>) en lettertype (<strong>{data.typography.headingFont}</strong>).
@@ -212,32 +225,32 @@ DE 5 GOUDEN VRAGEN:
           <button
             type="button"
             onClick={handleToggleStyle}
-            className={`px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 shrink-0 ${
+            className={`px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 shrink-0 cursor-pointer ${
               isStyleLive
-                ? "bg-black/10 dark:bg-white/10 hover:bg-black/20 text-[var(--text)] border border-black/15 dark:border-white/15"
-                : "bg-gradient-brand hover:brightness-110 text-[var(--on-primary)] shadow-lg scale-105"
+                ? "bg-black/10 dark:bg-white/15 hover:bg-black/20 dark:hover:bg-white/25 text-[var(--text)] border border-current/25"
+                : "bg-gradient-brand hover:brightness-105 text-[var(--on-primary)] shadow-lg"
             }`}
           >
             {isStyleLive ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            <span>{isStyleLive ? "Terug naar Standaard Stijl" : "Activeer Mijn Huisstijl op Platform ✨"}</span>
+            <span>{isStyleLive ? "Terug naar Standaard Stijl" : "Activeer Mijn Huisstijl op Platform"}</span>
           </button>
         </div>
       </div>
 
       {/* 2. ACTIEBALK BOVENAAN (PRINT:HIDDEN) */}
-      <div className="print:hidden bg-[var(--section-bg)] p-4 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm flex flex-wrap justify-between items-center gap-3">
+      <div className="print:hidden bg-[var(--section-bg)] p-4 sm:p-5 rounded-2xl border border-black/10 dark:border-white/15 shadow-sm flex flex-wrap justify-between items-center gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary-start,#dfb25a)]/20 text-[var(--brand-primary-start,#dfb25a)] flex items-center justify-center border border-[var(--brand-primary-start,#dfb25a)]/30">
+          <div className="w-10 h-10 rounded-xl bg-brand-soft text-brand-accent flex items-center justify-center border border-brand-soft shrink-0">
             <FileCheck className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-black tracking-tight flex items-center gap-2">
+            <h2 className="text-base font-black tracking-tight text-[var(--text)] flex items-center gap-2 flex-wrap">
               Huisstijldocument &amp; Brand Style Guide
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="text-[10px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full bg-brand-soft text-brand-accent border border-brand-soft">
                 A4 Printklaar
               </span>
             </h2>
-            <p className="text-xs opacity-75">
+            <p className="text-xs opacity-85 text-[var(--text)]">
               Gebaseerd op jouw keuzes in Hoofdstuk 3. Download als PDF of stuur de briefing direct door.
             </p>
           </div>
@@ -248,7 +261,7 @@ DE 5 GOUDEN VRAGEN:
             <button
               type="button"
               onClick={onTriggerReveal}
-              className="px-3.5 py-2 rounded-xl bg-[var(--brand-primary-start,#dfb25a)]/15 text-[var(--brand-primary-start,#dfb25a)] hover:bg-[var(--brand-primary-start,#dfb25a)]/25 border border-[var(--brand-primary-start,#dfb25a)]/30 text-xs font-black transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-gradient-brand hover:brightness-105 text-[var(--on-primary)] text-xs font-black shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Toon Onthulmoment</span>
@@ -258,7 +271,7 @@ DE 5 GOUDEN VRAGEN:
           <button
             type="button"
             onClick={copyBriefing}
-            className="px-3.5 py-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 text-xs font-bold transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 border border-current/20 text-[var(--text)] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
             <span>Kopieer Briefing</span>
@@ -267,7 +280,7 @@ DE 5 GOUDEN VRAGEN:
           <button
             type="button"
             onClick={handlePrint}
-            className="px-4 py-2 rounded-xl bg-gradient-brand hover:brightness-105 text-[var(--on-primary)] text-xs font-black shadow-md transition-all flex items-center gap-2"
+            className="px-4 py-2 rounded-xl bg-gradient-brand hover:brightness-105 text-[var(--on-primary)] text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Download als PDF / Print</span>
@@ -276,22 +289,22 @@ DE 5 GOUDEN VRAGEN:
       </div>
 
       {/* Download / Print Hint Box */}
-      <div className="print:hidden p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-blue-400 flex items-center gap-2">
-        <Info className="w-4 h-4 shrink-0 text-blue-400" />
-        <span>
-          <strong>Tip voor PDF opslaan:</strong> Kies in het printvenster bij <em>Bestemming</em> voor <strong>&apos;Opslaan als PDF&apos;</strong>. De merkkleuren en achtergronden komen automatisch exact mee.
+      <div className="print:hidden p-3.5 rounded-xl bg-[var(--section-bg)] border border-brand-soft text-xs text-[var(--text)] flex items-center gap-2.5">
+        <Info className="w-4 h-4 shrink-0 text-brand-accent" />
+        <span className="opacity-90">
+          <strong>Tip voor PDF opslaan:</strong> Kies in het printvenster bij <em>Bestemming</em> voor <strong>&apos;Opslaan als PDF&apos;</strong> en zet <em>Achtergrondafbeeldingen</em> aan zodat alle merkkleuren exact meedrukken.
         </span>
       </div>
 
       {copiedNote && (
-        <div className="print:hidden p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 text-xs font-bold flex items-center gap-2 animate-fadeIn">
+        <div className="print:hidden p-3 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black flex items-center gap-2 animate-fadeIn">
           <CheckCircle2 className="w-4 h-4" />
           <span>{copiedNote}</span>
         </div>
       )}
 
       {/* Snelle aanpasbalk (print:hidden) */}
-      <div className="print:hidden bg-black/5 dark:bg-white/5 p-3 rounded-xl border border-black/10 dark:border-white/10 flex items-center justify-between text-xs overflow-x-auto gap-2">
+      <div className="print:hidden bg-[var(--section-bg)] p-3 rounded-xl border border-black/10 dark:border-white/15 flex items-center justify-between text-xs text-[var(--text)] overflow-x-auto gap-2">
         <span className="font-bold opacity-70 flex items-center gap-1.5 shrink-0">
           <SlidersHorizontal className="w-3.5 h-3.5 text-brand-accent" />
           Pas iets aan:
@@ -328,9 +341,16 @@ DE 5 GOUDEN VRAGEN:
           <button 
             type="button" 
             onClick={() => onNavigateTab("beeld")}
-            className="px-2.5 py-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 font-medium"
+            className="px-2.5 py-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 font-medium cursor-pointer"
           >
             5. Fotografie
+          </button>
+          <button 
+            type="button" 
+            onClick={() => onNavigateTab("schrijfstijl")}
+            className="px-2.5 py-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 font-medium cursor-pointer"
+          >
+            6. Schrijfstijl
           </button>
         </div>
       </div>
@@ -338,8 +358,10 @@ DE 5 GOUDEN VRAGEN:
       {/* HET ECHTE DOCUMENT (A4 LAYOUT VOOR PRINT EN SCHERM) */}
       <div 
         id="huisstijl-dossier"
-        className="bg-white text-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200 print:border-none print:shadow-none print:p-0 print:rounded-none space-y-8 font-sans"
+        className="bg-white text-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200 print:w-full print:max-w-none print:border-none print:shadow-none print:p-0 print:rounded-none space-y-8 font-sans"
         style={{
+          backgroundColor: "#ffffff",
+          color: "#0f172a",
           WebkitPrintColorAdjust: "exact",
           printColorAdjust: "exact"
         }}
@@ -347,7 +369,7 @@ DE 5 GOUDEN VRAGEN:
         
         {/* VASTE VERPLICHTE WAARSCHUWING BOVENAAN (OOK IN PDF) */}
         <div 
-          className="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 flex gap-3.5 items-start"
+          className="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 flex gap-3.5 items-start break-inside-avoid"
           style={{
             backgroundColor: "#fffbeb",
             borderColor: "#fcd34d",
@@ -358,7 +380,7 @@ DE 5 GOUDEN VRAGEN:
           <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm leading-relaxed space-y-1">
             <h4 className="font-extrabold uppercase tracking-wide text-amber-900 text-xs">
-              Let op: dit is een visueel voorbeeld, geen af afgeronde huisstijl.
+              Let op: dit is een visueel voorbeeld, geen afgeronde huisstijl.
             </h4>
             <p className="opacity-90 text-amber-950">
               Dit document helpt je om je keuzes op een rij te zetten. Laat je definitieve logo en huisstijl goed uitwerken door een professionele ontwerper. Neem dit niet klakkeloos over, maar gebruik het om je eigen briefing voor je ontwerper te maken. Eis altijd een vectorbestand (.svg, .ai of .eps).
@@ -367,9 +389,12 @@ DE 5 GOUDEN VRAGEN:
         </div>
 
         {/* TITEL & HEADER DOCUMENT */}
-        <div className="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+        <div className="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 break-inside-avoid">
           <div>
-            <span className="text-[11px] font-black tracking-widest text-brand-accent uppercase block">
+            <span
+              className="text-[11px] font-black tracking-widest uppercase block"
+              style={{ color: readablePrimaryOnLight }}
+            >
               Brand Style Guide • Vin&apos;s Survival Gids
             </span>
             <h1 
@@ -394,7 +419,7 @@ DE 5 GOUDEN VRAGEN:
         </div>
 
         {/* SECTIE 1: MERKFUNDAMENT & ÉÉN-ZIN BELOFTE */}
-        <section className="space-y-3">
+        <section className="space-y-3 break-inside-avoid">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">
               1
@@ -445,7 +470,7 @@ DE 5 GOUDEN VRAGEN:
         </section>
 
         {/* SECTIE 2: LOGO CONCEPT & ARGETYPE */}
-        <section className="space-y-3">
+        <section className="space-y-3 break-inside-avoid">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">
               2
@@ -572,7 +597,7 @@ DE 5 GOUDEN VRAGEN:
         </section>
 
         {/* SECTIE 3: HET KLEURENPALET (WCAG 2.1 BEWAAKT - EXACTE PRINT KLEUREN) */}
-        <section className="space-y-3">
+        <section className="space-y-3 break-inside-avoid">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">
@@ -708,7 +733,7 @@ DE 5 GOUDEN VRAGEN:
         </section>
 
         {/* SECTIE 4: TYPOGRAFIE & HIËRARCHIE */}
-        <section className="space-y-3">
+        <section className="space-y-3 break-inside-avoid">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">
               4
@@ -808,7 +833,7 @@ DE 5 GOUDEN VRAGEN:
         </section>
 
         {/* SECTIE 5: FOTOGRAFIE & PATRONEN */}
-        <section className="space-y-3">
+        <section className="space-y-3 break-inside-avoid">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">
               5
@@ -891,11 +916,108 @@ DE 5 GOUDEN VRAGEN:
           )}
         </section>
 
-        {/* SECTIE 6: BRIEFING VOOR DE ONTWERPER (DE 5 GOUDEN VRAGEN) */}
-        <section className="space-y-4 pt-4 border-t-2 border-slate-900">
+        {/* SECTIE 6: SCHRIJFSTIJL (TONE OF VOICE) & AI-REGELS */}
+        <section className="space-y-3 break-inside-avoid">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">
+                6
+              </span>
+              <h2 className="text-base font-black uppercase tracking-wider text-slate-900">
+                Schrijfstijl (Tone of Voice)
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(aiTonePrompt).catch(() => {});
+                setCopiedNote("AI Schrijfstijl-prompt gekopieerd naar klembord!");
+                setTimeout(() => setCopiedNote(null), 3500);
+              }}
+              className="print:hidden px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer"
+            >
+              <Copy className="w-3 h-3" />
+              <span>Kopieer AI-Prompt</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                Aanspreekvorm
+              </span>
+              <span className="font-extrabold text-slate-900 text-sm block mt-0.5">
+                {tone.addressing === "je" ? "Informeel ('je')" : "Formeel ('u')"}
+              </span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                Zinslengte &amp; stijl
+              </span>
+              <span className="font-extrabold text-slate-900 text-sm block mt-0.5">
+                {tone.lengthStyle === "kort" ? "Kort en krachtig" : "Uitgebreid en adviserend"}
+              </span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                Karakter &amp; toon
+              </span>
+              <span className="font-extrabold text-slate-900 text-sm block mt-0.5">
+                {tone.humorStyle === "humor" ? "Humor en relativering" : "Strak en autoritair"}
+              </span>
+            </div>
+          </div>
+
+          {tone.forbiddenWords.length > 0 && (
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 block">
+                Verboden jeukwoorden:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {tone.forbiddenWords.map((word) => (
+                  <span
+                    key={word}
+                    className="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-semibold text-[11px]"
+                    style={{ backgroundColor: "#ffe4e6", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tone.rules.some((r) => r.niet.trim() || r.wel.trim()) && (
+            <div className="space-y-2 text-xs">
+              {tone.rules
+                .filter((r) => r.niet.trim() || r.wel.trim())
+                .map((r, idx) => (
+                  <div key={idx} className="grid sm:grid-cols-2 gap-2.5">
+                    <div
+                      className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950"
+                      style={{ backgroundColor: "#fff1f2", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}
+                    >
+                      <strong className="text-[10px] uppercase text-rose-800 block mb-0.5">Zo niet:</strong>
+                      <span>&ldquo;{r.niet}&rdquo;</span>
+                    </div>
+                    <div
+                      className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950"
+                      style={{ backgroundColor: "#ecfdf5", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}
+                    >
+                      <strong className="text-[10px] uppercase text-emerald-800 block mb-0.5">Zo wel:</strong>
+                      <span>&ldquo;{r.wel}&rdquo;</span>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+        </section>
+
+        {/* SECTIE 7: BRIEFING VOOR DE ONTWERPER (DE 5 GOUDEN VRAGEN) */}
+        <section className="space-y-4 pt-4 border-t-2 border-slate-900 break-inside-avoid">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-[#dfb25a] text-slate-950 text-xs font-black flex items-center justify-center">
-              6
+              7
             </span>
             <h2 className="text-base font-black uppercase tracking-wider text-slate-900">
               Briefing voor de Ontwerper (De 5 Gouden Vragen)

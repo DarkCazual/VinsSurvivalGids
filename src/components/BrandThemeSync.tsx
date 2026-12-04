@@ -4,26 +4,31 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-  deriveDarkBannerPair,
   ensureAccessibleDarkLight,
   getBestTextColor,
   getContrastRatio,
   getReadableBrandColor,
-  getVisibleButtonColor,
-  mixHex,
   normalizeHex,
 } from "@/lib/color/colorUtils";
 
-const PUBLIC_ROUTES = new Set(["/", "/login"]);
+const PUBLIC_ROUTES = new Set(["/", "/login", "/privacy", "/voorwaarden"]);
 
 const BRAND_CSS_PROPS = [
   "--brand-primary-start",
   "--brand-primary-end",
   "--brand-btn-bg",
+  "--brand-btn-border",
+  "--brand-raw-primary",
+  "--brand-raw-accent",
+  "--brand-card-primary",
+  "--brand-on-card-primary",
   "--brand-accent-text",
   "--brand-accent-on-dark",
   "--brand-header-from",
   "--brand-header-to",
+  "--brand-banner-text",
+  "--brand-banner-pill-bg",
+  "--brand-banner-pill-border",
   "--brand-soft-bg",
   "--brand-border",
   "--brand-dark",
@@ -49,16 +54,30 @@ function loadGoogleFont(fontName?: string) {
   document.head.appendChild(link);
 }
 
-export function clearBrandThemeFromRoot(root: HTMLElement) {
+export function clearBrandThemeFromRoot(root: HTMLElement, restoreTheme?: string) {
   for (const prop of BRAND_CSS_PROPS) {
     root.style.removeProperty(prop);
   }
+  root.removeAttribute("data-brand-tone");
+  if (restoreTheme === "dark") {
+    root.classList.add("dark");
+  } else if (restoreTheme === "light") {
+    root.classList.remove("dark");
+  }
 }
 
+/**
+ * Past het gekozen 4-kleurenpalet van de gebruiker toe op het hele platform.
+ * De helderheid van de HOOFDKLEUR bepaalt automatisch of het platform donker of licht is:
+ * - Donkere hoofdkleur (witte tekst >= 4.5:1): donker platform met zwart-vervanger als achtergrond,
+ *   exacte hoofdkleur als kaartvlakken met witte tekst, en exacte steunkleur voor knoppen.
+ * - Lichte hoofdkleur (zoals lime #C9EF1F, geel, oker, pastel): fris licht platform met puur wit
+ *   als achtergrond, wit-vervanger als kaarten, exacte hoofdkleur voor de stap-banners met donkere tekst,
+ *   en exacte steunkleur voor knoppen. Geen rare donkere mengkleuren meer!
+ */
 export function applyBrandPaletteToRoot(
   root: HTMLElement,
   colors: { primary: string; accent?: string; dark?: string; light?: string },
-  isDarkMode: boolean,
   typography?: { headingFont?: string; bodyFont?: string }
 ) {
   const safePrimary = normalizeHex(colors.primary) || "#C9922E";
@@ -66,61 +85,104 @@ export function applyBrandPaletteToRoot(
   const rawDark = normalizeHex(colors.dark || "") || "#1A0F08";
   const rawLight = normalizeHex(colors.light || "") || "#FAF8F5";
 
-  // Waarborg altijd een contrastrijk donker/licht paar (>= 7.0:1) met behoud van de gekozen kleurtinten
+  // Waarborg een leesbaar donker/licht paar met behoud van de gekozen kleurtinten
   const accessible = ensureAccessibleDarkLight(rawDark, rawLight, 7.0);
   const resolvedDark = accessible.dark;
   const resolvedLight = accessible.light;
 
-  // Bereken exacte surface & kaart-achtergrond (zodat WCAG AA+ contrast op pagina én kaarten altijd klopt)
-  const surfaceHex = isDarkMode ? resolvedDark : resolvedLight;
-  const sectionBgHex = isDarkMode
-    ? mixHex(resolvedDark, resolvedLight, 0.85)
-    : mixHex(resolvedLight, resolvedDark, 0.93);
-  const textHex = isDarkMode ? resolvedLight : resolvedDark;
+  // De HOOFDKLEUR bepaalt zelf of het platform donker of licht wordt!
+  const isPrimaryDark = getContrastRatio("#FFFFFF", safePrimary) >= 4.5;
 
-  // Bereken strakke, egale knopkleuren die altijd zichtbaar blijven tegen kaarten
-  const visibleBtnBg = getVisibleButtonColor(safePrimary, sectionBgHex, isDarkMode, isDarkMode ? 3.5 : 3.0);
-  const visibleAccentBg = getVisibleButtonColor(safeAccent, sectionBgHex, isDarkMode, isDarkMode ? 3.5 : 3.0);
+  // Synchroniseer de Tailwind `dark` class op <html> met de toon van de hoofdkleur,
+  // zodat borders en subtiele tinten 100% kloppen (bijv. geen witte borders op een witte site).
+  if (isPrimaryDark) {
+    if (!root.classList.contains("dark")) root.classList.add("dark");
+    root.setAttribute("data-brand-tone", "dark");
+  } else {
+    if (root.classList.contains("dark")) root.classList.remove("dark");
+    root.setAttribute("data-brand-tone", "light");
+  }
 
-  // Bereken WCAG-veilige tekstkleuren op knoppen (>= 4.5:1)
-  const onPrimary = getBestTextColor(visibleBtnBg, resolvedDark, resolvedLight).textColor;
-  const onAccent = getBestTextColor(visibleAccentBg, resolvedDark, resolvedLight).textColor;
+  // Oppervlakken en basistekst
+  const surfaceHex = isPrimaryDark ? resolvedDark : "#FFFFFF";
+  const sectionBgHex = isPrimaryDark
+    ? safePrimary
+    : resolvedLight.toUpperCase() === "#FFFFFF"
+    ? "#F4F5F7"
+    : resolvedLight;
+  const textHex = isPrimaryDark ? "#FFFFFF" : resolvedDark;
 
-  // Bereken WCAG-veilige accent-tekstkleur voor koppen/labels op kaarten (>= 4.8:1)
-  const readableAccent = getReadableBrandColor(safePrimary, sectionBgHex, 4.8);
+  // Knoppen gebruiken altijd de EXACTE steunkleur (nooit verminkt naar een andere tint)
+  const buttonBg = safeAccent;
+  const onButton = getBestTextColor(buttonBg, resolvedDark, "#FFFFFF").textColor;
+  const btnContrastOnCard = getContrastRatio(buttonBg, sectionBgHex);
+  const btnBorderColor =
+    btnContrastOnCard < 2.2
+      ? isPrimaryDark
+        ? "rgba(255,255,255,0.45)"
+        : `color-mix(in srgb, ${resolvedDark} 32%, transparent)`
+      : "transparent";
 
-  // Donkere header-banner tinten + gegarandeerd leesbare accentkleur op donkere banners (>= 5.0:1)
-  const banner = deriveDarkBannerPair(resolvedDark, safePrimary);
-  const readableAccentOnDark = getReadableBrandColor(
-    safeAccent !== safePrimary ? safeAccent : safePrimary,
-    banner.from,
-    5.0
-  );
+  // Accent-tekst op kaarten:
+  // - Donkere hoofdkleur: leesbare steunkleur op de hoofdkleur-kaart
+  // - Lichte hoofdkleur: leesbare steunkleur (of donkere variant) op de lichte kaart
+  const readableAccent = isPrimaryDark
+    ? getReadableBrandColor(safeAccent, sectionBgHex, 4.8)
+    : getReadableBrandColor(
+        getContrastRatio(safeAccent, sectionBgHex) >= getContrastRatio(safePrimary, sectionBgHex)
+          ? safeAccent
+          : safePrimary,
+        sectionBgHex,
+        4.8
+      );
+
+  // Stap-banner (top header in H3): altijd in de EXACTE gekozen hoofdkleur!
+  const bannerFrom = safePrimary;
+  const bannerTo = isPrimaryDark ? resolvedDark : safePrimary;
+  const bannerText = isPrimaryDark
+    ? "#FFFFFF"
+    : getBestTextColor(safePrimary, resolvedDark, "#000000").textColor;
+  const readableAccentOnBanner = getReadableBrandColor(safeAccent, safePrimary, 4.5);
+  const bannerPillBg = isPrimaryDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
+  const bannerPillBorder = isPrimaryDark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.18)";
 
   const accentButtonBorder =
-    getContrastRatio(visibleAccentBg, sectionBgHex) < 3.0
-      ? `1.5px solid ${textHex}`
+    btnContrastOnCard < 2.2
+      ? `1.5px solid ${isPrimaryDark ? "#FFFFFF" : resolvedDark}`
       : "none";
 
-  root.style.setProperty("--brand-primary-start", visibleBtnBg);
-  root.style.setProperty("--brand-primary-end", visibleAccentBg);
-  root.style.setProperty("--brand-btn-bg", visibleBtnBg);
+  root.style.setProperty("--brand-raw-primary", safePrimary);
+  root.style.setProperty("--brand-raw-accent", safeAccent);
+  root.style.setProperty("--brand-card-primary", safePrimary);
+  root.style.setProperty("--brand-on-card-primary", bannerText);
+
+  root.style.setProperty("--brand-primary-start", buttonBg);
+  root.style.setProperty("--brand-primary-end", safePrimary);
+  root.style.setProperty("--brand-btn-bg", buttonBg);
+  root.style.setProperty("--brand-btn-border", btnBorderColor);
   root.style.setProperty("--brand-accent-text", readableAccent);
-  root.style.setProperty("--brand-accent-on-dark", readableAccentOnDark);
-  root.style.setProperty("--brand-header-from", banner.from);
-  root.style.setProperty("--brand-header-to", banner.to);
+  root.style.setProperty("--brand-accent-on-dark", readableAccentOnBanner);
+  root.style.setProperty("--brand-header-from", bannerFrom);
+  root.style.setProperty("--brand-header-to", bannerTo);
+  root.style.setProperty("--brand-banner-text", bannerText);
+  root.style.setProperty("--brand-banner-pill-bg", bannerPillBg);
+  root.style.setProperty("--brand-banner-pill-border", bannerPillBorder);
   root.style.setProperty(
     "--brand-soft-bg",
-    `color-mix(in srgb, ${visibleBtnBg} ${isDarkMode ? "18%" : "11%"}, transparent)`
+    isPrimaryDark
+      ? `color-mix(in srgb, ${safeAccent} 16%, transparent)`
+      : `color-mix(in srgb, ${safePrimary} 26%, transparent)`
   );
   root.style.setProperty(
     "--brand-border",
-    `color-mix(in srgb, ${visibleBtnBg} ${isDarkMode ? "42%" : "32%"}, transparent)`
+    isPrimaryDark
+      ? `color-mix(in srgb, ${safeAccent} 45%, transparent)`
+      : `color-mix(in srgb, ${safePrimary} 65%, ${resolvedDark} 20%)`
   );
   root.style.setProperty("--brand-dark", resolvedDark);
   root.style.setProperty("--brand-light", resolvedLight);
-  root.style.setProperty("--on-primary", onPrimary);
-  root.style.setProperty("--on-accent", onAccent);
+  root.style.setProperty("--on-primary", onButton);
+  root.style.setProperty("--on-accent", onButton);
   root.style.setProperty("--accent-btn-border", accentButtonBorder);
 
   root.style.setProperty("--surface", surfaceHex);
@@ -148,19 +210,17 @@ export function BrandThemeSync() {
     const isPublicRoute = !pathname || PUBLIC_ROUTES.has(pathname) || pathname.startsWith("/auth");
 
     const resetToDefault = () => {
-      clearBrandThemeFromRoot(root);
+      clearBrandThemeFromRoot(root, resolvedTheme);
       document.title = "Vin's Survival Gids";
     };
 
     const applyTheme = () => {
       try {
-        // Op publieke pagina's (homepage, login) altijd de standaard huisstijl tonen
         if (isPublicRoute) {
           resetToDefault();
           return;
         }
 
-        // Op lokale preview-pagina beheert AvatarPreviewClient zelf de live-test toggle
         if (pathname === "/avatar-preview") {
           return;
         }
@@ -189,7 +249,6 @@ export function BrandThemeSync() {
         const isStyleActive = stylePref === "true";
 
         if (activeH3 && isStyleActive && activeH3.colors?.primary) {
-          const isDarkMode = root.classList.contains("dark") || resolvedTheme === "dark";
           applyBrandPaletteToRoot(
             root,
             {
@@ -198,7 +257,6 @@ export function BrandThemeSync() {
               dark: activeH3.colors.dark,
               light: activeH3.colors.light,
             },
-            isDarkMode,
             activeH3.typography
           );
 
@@ -218,21 +276,9 @@ export function BrandThemeSync() {
     window.addEventListener("vsg_brand_style_changed", applyTheme);
     window.addEventListener("storage", applyTheme);
 
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.type === "attributes" && m.attributeName === "class") {
-          applyTheme();
-          break;
-        }
-      }
-    });
-
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
-
     return () => {
       window.removeEventListener("vsg_brand_style_changed", applyTheme);
       window.removeEventListener("storage", applyTheme);
-      observer.disconnect();
     };
   }, [resolvedTheme, pathname]);
 

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/h1", "/h2", "/h3", "/huisstijl"];
+const PROTECTED_PREFIXES = ["/dashboard", "/h1", "/h2", "/h3", "/h5", "/huisstijl"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

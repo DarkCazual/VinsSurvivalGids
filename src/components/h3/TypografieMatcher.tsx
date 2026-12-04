@@ -128,7 +128,7 @@ export function TypografieMatcher({
     <div className="space-y-8 animate-fadeIn">
       
       {/* Header */}
-      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-brand-banner border-2 border-brand-soft rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-brand-on-dark block mb-1">
@@ -137,7 +137,7 @@ export function TypografieMatcher({
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               De Typografie Matcher: Banners in jouw merkkleuren
             </h1>
-            <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+            <p className="opacity-85 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
               Kies het lettertype voor je <strong>titels</strong> (karakter en herkenbaarheid) en voor je <strong>platte tekst</strong> (maximale leesbaarheid).
             </p>
           </div>
@@ -145,7 +145,7 @@ export function TypografieMatcher({
           <button
             type="button"
             onClick={() => setShowExplanation(!showExplanation)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all text-brand-on-dark"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-banner-pill hover:opacity-90 border text-xs font-bold transition-all text-brand-on-dark cursor-pointer"
           >
             <HelpCircle className="w-4 h-4" />
             <span>{showExplanation ? "Verberg Fontgids" : "Fontgids uit het boek"}</span>
