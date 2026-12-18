@@ -62,9 +62,9 @@ export function TypografieMatcher({
   const [headingFont, setHeadingFont] = useState(data.headingFont || "Montserrat");
   const [bodyFont, setBodyFont] = useState(data.bodyFont || "Inter");
   const [headline, setHeadline] = useState(
-    data.headlineText || `Ambacht en kwaliteit bij ${companyName || "Café De Beer"}`
+    data.headlineText || `Welkom bij ${companyName || "Jouw Bedrijf"}`
   );
-  const [subline, setSubline] = useState(data.sublineText || "ECHT VAKMANSCHAP SINDS 2026");
+  const [subline, setSubline] = useState(data.sublineText || "");
   const [showExplanation, setShowExplanation] = useState(false);
   const [activeCategory, setActiveCategory] = useState<"all" | "serif" | "sans" | "script">("all");
 
@@ -204,11 +204,12 @@ export function TypografieMatcher({
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-[var(--text)] block mb-1">Jouw ondertitel (in hoofdletters):</label>
+            <label className="text-xs font-bold text-[var(--text)] block mb-1">Jouw ondertitel (optioneel, in hoofdletters):</label>
             <input
               type="text"
               value={subline}
               onChange={(e) => setSubline(e.target.value)}
+              placeholder="Bijv. jouw specialisatie of korte tagline"
               className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 bg-[var(--surface)] text-sm font-medium focus:border-[var(--brand-primary-start)] outline-none"
             />
           </div>
@@ -217,16 +218,18 @@ export function TypografieMatcher({
         {/* Categorie Tabs */}
         <div className="flex gap-2 pt-2 border-t border-black/5 dark:border-white/5">
           <span className="text-xs font-bold opacity-60 self-center mr-1">Filter stijl:</span>
-          {[
-            { id: "all", label: "Alle 12 lettertypes" },
-            { id: "serif", label: "Serif (Klassiek)" },
-            { id: "sans", label: "Sans-serif (Modern)" },
-            { id: "script", label: "Script (Sierlijk)" },
-          ].map((cat) => (
+          {(
+            [
+              { id: "all", label: "Alle 12 lettertypes" },
+              { id: "serif", label: "Serif (Klassiek)" },
+              { id: "sans", label: "Sans-serif (Modern)" },
+              { id: "script", label: "Script (Sierlijk)" },
+            ] as const
+          ).map((cat) => (
             <button
               key={cat.id}
               type="button"
-              onClick={() => setActiveCategory(cat.id as any)}
+              onClick={() => setActiveCategory(cat.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeCategory === cat.id
                   ? "bg-gradient-brand text-[var(--on-primary)] shadow-sm font-black"
@@ -278,12 +281,14 @@ export function TypografieMatcher({
                 </h3>
                 
                 {/* Ondertitel in gekozen sans-serif met gegarandeerd contrast */}
-                <p 
-                  className="text-[11px] font-bold tracking-[0.2em] uppercase mt-2"
-                  style={{ color: bannerAccentColor }}
-                >
-                  {subline}
-                </p>
+                {subline.trim() && (
+                  <p 
+                    className="text-[11px] font-bold tracking-[0.2em] uppercase mt-2"
+                    style={{ color: bannerAccentColor }}
+                  >
+                    {subline}
+                  </p>
+                )}
               </div>
 
               {/* Banner Voet */}

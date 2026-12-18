@@ -12,7 +12,11 @@ import { SitemapMaker } from "@/components/h5/SitemapMaker";
 import { DEFAULT_H3_DATA, LogoGeneratorData, ColorPaletteData, ToneOfVoiceData } from "@/components/h3/types";
 import { DEFAULT_H5_DATA, H5Data } from "@/components/h5/types";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { applyBrandPaletteToRoot, clearBrandThemeFromRoot } from "@/components/BrandThemeSync";
+import {
+  applyBrandPaletteToRoot,
+  applyFaviconToDocument,
+  clearBrandThemeFromRoot,
+} from "@/components/BrandThemeSync";
 import { Eye, EyeOff } from "lucide-react";
 
 const SAMPLE_COMBINATIONS: { label: string; patch: Partial<PersonaData> }[] = [
@@ -55,6 +59,12 @@ export function AvatarPreviewClient() {
       }
     };
   }, [applyToPlatform, colorData, resolvedTheme]);
+
+  // Test geüpload eigen logo direct live als favicon in preview-modus
+  useEffect(() => {
+    applyFaviconToDocument(logoData.faviconDataUrl || logoData.uploadedLogoUrl || null);
+    return () => applyFaviconToDocument(null);
+  }, [logoData.faviconDataUrl, logoData.uploadedLogoUrl]);
 
   return (
     <div className="min-h-screen bg-[var(--surface)] text-[var(--text)] pb-16 print:min-h-0 print:bg-white print:text-slate-900 print:pb-0 transition-colors duration-300">
@@ -162,6 +172,7 @@ export function AvatarPreviewClient() {
           <SitemapMaker
             data={h5Data}
             companyName="Vin's Survival Gids"
+            logoUrl={logoData.uploadedLogoUrl || logoData.selectedLogoUrl}
             onChange={setH5Data}
           />
         ) : view === "tone" ? (
@@ -178,7 +189,7 @@ export function AvatarPreviewClient() {
             data={colorData}
             companyName="Vin's Survival Gids"
             selectedLogoType={logoData.selectedLogoType}
-            logoUrl={logoData.selectedLogoUrl}
+            logoUrl={logoData.uploadedLogoUrl || logoData.selectedLogoUrl}
             onChange={setColorData}
             onNext={() => {}}
             onBack={() => setView("logos")}

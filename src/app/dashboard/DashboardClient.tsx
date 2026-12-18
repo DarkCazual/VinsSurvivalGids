@@ -5,18 +5,154 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
 import { fetchAndHydrateProgress, saveProgressToServer } from "@/lib/progressClient";
-import { Lock, Sparkles, CheckCircle2 } from "lucide-react";
+import { Lock, Sparkles, CheckCircle2, Clock, ArrowRight } from "lucide-react";
+
+type ChapterStatus = "not_started" | "in_progress" | "completed";
 
 interface DashboardClientProps {
   userId: string;
   userEmail: string;
 }
 
+interface ChapterCardProps {
+  eyebrow: string;
+  title: string;
+  description: string;
+  lockedDescription: string;
+  href: string;
+  status: ChapterStatus;
+  unlocked: boolean;
+  startLabel: string;
+  continueLabel: string;
+  completedLabel: string;
+}
+
+function ChapterCard({
+  eyebrow,
+  title,
+  description,
+  lockedDescription,
+  href,
+  status,
+  unlocked,
+  startLabel,
+  continueLabel,
+  completedLabel,
+}: ChapterCardProps) {
+  if (!unlocked) {
+    return (
+      <div className="bg-[var(--section-bg)] opacity-75 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-bold opacity-70 uppercase tracking-wider flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <span>{eyebrow}</span>
+            </span>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-80 font-bold border border-black/10 dark:border-white/10 flex items-center gap-1 shrink-0">
+              <Lock className="w-3 h-3" />
+              <span>Vergrendeld</span>
+            </span>
+          </div>
+          <h2 className="font-bold text-xl mb-1.5 text-[var(--text)]">{title}</h2>
+          <p className="text-sm opacity-75 mb-6 leading-relaxed">{lockedDescription}</p>
+        </div>
+
+        <Link
+          href="/h1"
+          className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-semibold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all"
+        >
+          <span>Rond eerst Hoofdstuk 1 af om te ontgrendelen</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
+    );
+  }
+
+  const isCompleted = status === "completed";
+  const isInProgress = status === "in_progress";
+
+  return (
+    <div
+      className={`bg-[var(--section-bg)] p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between transition-all ${
+        isCompleted
+          ? "border border-emerald-500/35 shadow-sm"
+          : "border-2 border-brand-soft shadow-md"
+      }`}
+    >
+      {/* Subtiele groene bovenlijn bij afgeronde hoofdstukken */}
+      {isCompleted && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-1 bg-emerald-500/60"
+        />
+      )}
+
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span
+            className={`text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
+              isCompleted
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-brand-accent"
+            }`}
+          >
+            {isCompleted ? (
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <span className="w-2 h-2 rounded-full bg-[var(--brand-primary-start)] animate-pulse shrink-0" />
+            )}
+            <span>{eyebrow}</span>
+          </span>
+
+          {isCompleted ? (
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30 flex items-center gap-1 shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Voltooid</span>
+            </span>
+          ) : isInProgress ? (
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold border border-amber-500/30 flex items-center gap-1 shrink-0">
+              <Clock className="w-3 h-3" />
+              <span>In uitvoering</span>
+            </span>
+          ) : (
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft shrink-0">
+              Klaar om te starten
+            </span>
+          )}
+        </div>
+
+        <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">{title}</h2>
+        <p className={`text-sm mb-6 leading-relaxed ${isCompleted ? "opacity-70" : "opacity-85"}`}>
+          {description}
+        </p>
+      </div>
+
+      {isCompleted ? (
+        <Link
+          href={href}
+          className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-bold text-xs text-[var(--text)] opacity-85 hover:opacity-100 hover:border-emerald-500/50 transition-all"
+        >
+          <span>{completedLabel}</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      ) : (
+        <Link
+          href={href}
+          className="inline-flex items-center justify-center gap-2 bg-gradient-brand text-[var(--on-primary)] px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-105 transition-all uppercase tracking-wider"
+        >
+          <span>{isInProgress ? continueLabel : startLabel}</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
-  const [h1Status, setH1Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
-  const [h2Status, setH2Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
-  const [h3Status, setH3Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
-  const [h5Status, setH5Status] = useState<"not_started" | "in_progress" | "completed">("not_started");
+  const [h1Status, setH1Status] = useState<ChapterStatus>("not_started");
+  const [h2Status, setH2Status] = useState<ChapterStatus>("not_started");
+  const [h3Status, setH3Status] = useState<ChapterStatus>("not_started");
+  const [h5Status, setH5Status] = useState<ChapterStatus>("not_started");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isCustomStyleActive, setIsCustomStyleActive] = useState(false);
   const [hasCustomPalette, setHasCustomPalette] = useState(false);
@@ -63,7 +199,7 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
           const hasName = Boolean(h2.winningName?.trim());
           const hasChecklist = Boolean(h2.checklist?.idProofReady || h2.checklist?.appointmentBooked);
 
-          if (hasName && hasChecklist) {
+          if (h2.isCompleted || (hasName && hasChecklist)) {
             setH2Status("completed");
           } else if (hasName || hasChecklist || h2.names?.some((n: { name?: string }) => Boolean(n.name?.trim()))) {
             setH2Status("in_progress");
@@ -82,13 +218,13 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
           if (h3.isCompleted || h3.isRevealed) {
             setH3Status("completed");
-          } else if (hasLijst || hasColors || h3.logo?.selectedLogoType) {
+          } else if (hasLijst || hasColors || h3.logo?.selectedLogoType || h3.logo?.uploadedLogoUrl) {
             setH3Status("in_progress");
           } else {
             setH3Status("not_started");
           }
 
-          if (h3.colors?.isConfirmed) {
+          if (h3.colors?.isConfirmed || h3.logo?.uploadedLogoUrl) {
             setHasCustomPalette(true);
             setBrandMeta({
               companyName: h3.companyName,
@@ -163,6 +299,89 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
 
   const isH2Unlocked = h1Status === "completed";
 
+  const chapters: {
+    id: string;
+    shortLabel: string;
+    eyebrow: string;
+    title: string;
+    description: string;
+    lockedDescription: string;
+    href: string;
+    status: ChapterStatus;
+    unlocked: boolean;
+    startLabel: string;
+    continueLabel: string;
+    completedLabel: string;
+  }[] = [
+    {
+      id: "h1",
+      shortLabel: "H1 • Denkwerk",
+      eyebrow: "Hoofdstuk 1 • Het Denkwerk",
+      title: "Je idee, Persona & Belofte",
+      description:
+        "Maak je idee concreet, ontwerp je ideale klantpaspoort in de Persona Studio en formuleer je belofte.",
+      lockedDescription: "",
+      href: "/h1",
+      status: h1Status,
+      unlocked: true,
+      startLabel: "Start Hoofdstuk 1 (Het Denkwerk)",
+      continueLabel: "Verder met Hoofdstuk 1",
+      completedLabel: "Bekijk of bewerk Hoofdstuk 1",
+    },
+    {
+      id: "h2",
+      shortLabel: "H2 • De Basis",
+      eyebrow: "Hoofdstuk 2 • De Basis",
+      title: "De Naamtester & KvK Gids",
+      description:
+        "Test je bedrijfsnaam in de 3-namen battle, ontdek je rechtsvorm, doorloop de KOR-wijzer en print je KvK-spiekbriefje.",
+      lockedDescription:
+        "Rond eerst Hoofdstuk 1 (je idee, persona en belofte) af om dit hoofdstuk en je KvK-voorbereiding te ontgrendelen.",
+      href: "/h2",
+      status: h2Status,
+      unlocked: isH2Unlocked,
+      startLabel: "Start Hoofdstuk 2 (Naam & KvK)",
+      continueLabel: "Verder met Hoofdstuk 2",
+      completedLabel: "Bekijk KvK Dossier (Bewerken)",
+    },
+    {
+      id: "h3",
+      shortLabel: "H3 • Huisstijl",
+      eyebrow: "Hoofdstuk 3 • Visuele Identiteit",
+      title: "Logo, Huisstijl & Schrijfstijl",
+      description:
+        "Stel je logo-eisen vast, kies kleuren en typografie, leg je tone of voice voor AI vast en bekijk je huisstijldocument.",
+      lockedDescription:
+        "Rond eerst Hoofdstuk 1 af om je visuele identiteit, logo-generator, kleurenpalet en schrijfstijl te ontgrendelen.",
+      href: "/h3",
+      status: h3Status,
+      unlocked: isH2Unlocked,
+      startLabel: "Start Hoofdstuk 3 (Logo & Stijl)",
+      continueLabel: "Verder met Hoofdstuk 3",
+      completedLabel: "Bekijk Huisstijl (Bewerken)",
+    },
+    {
+      id: "h5",
+      shortLabel: "H5 • Website",
+      eyebrow: "Hoofdstuk 5 • Website Ondersteuning",
+      title: "De Website Sitemap Maker",
+      description:
+        "Zet al je hoofdpagina's, subpagina's, doelen en knoppen overzichtelijk in een visuele boomstructuur en exporteer je paginaplan.",
+      lockedDescription:
+        "Rond eerst Hoofdstuk 1 af om je website-structuur, pagina's en subpagina's overzichtelijk uit te werken.",
+      href: "/h5",
+      status: h5Status,
+      unlocked: isH2Unlocked,
+      startLabel: "Start Hoofdstuk 5 (Sitemap Maker)",
+      continueLabel: "Verder met Hoofdstuk 5",
+      completedLabel: "Bekijk Sitemap (Bewerken)",
+    },
+  ];
+
+  const completedCount = chapters.filter((c) => c.status === "completed").length;
+  const progressPct = Math.round((completedCount / chapters.length) * 100);
+  const nextChapter = chapters.find((c) => c.unlocked && c.status !== "completed");
+
   return (
     <div className="min-h-screen bg-[var(--surface)] p-6 transition-colors duration-500">
       <header className="max-w-4xl mx-auto flex flex-wrap justify-between items-center py-6 mb-8 border-b border-gray-200 dark:border-white/10 gap-4">
@@ -173,12 +392,13 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
               type="button"
               onClick={toggleCustomStyle}
               title="Wissel tussen de standaard stijl van het boek en jouw eigen huisstijl"
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs ${isCustomStyleActive
+              className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer ${
+                isCustomStyleActive
                   ? "bg-gradient-brand text-[var(--on-primary)] border-transparent font-black shadow-sm"
                   : "bg-black/5 dark:bg-white/10 border-black/15 dark:border-white/15 opacity-90 hover:opacity-100"
-                }`}
+              }`}
             >
-              <span>{isCustomStyleActive ? "👁️ Mijn stijl actief" : "👁️ Bekijk in mijn stijl"}</span>
+              <span>{isCustomStyleActive ? "Mijn stijl actief" : "Bekijk in mijn stijl"}</span>
             </button>
           )}
 
@@ -190,7 +410,7 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
             type="button"
             onClick={handleSignOut}
             disabled={isLoggingOut}
-            className="text-sm font-medium text-red-600 dark:text-red-400 hover:opacity-70 transition-opacity"
+            className="text-sm font-medium text-red-600 dark:text-red-400 hover:opacity-70 transition-opacity cursor-pointer"
           >
             {isLoggingOut ? "Bezig met uitloggen..." : "Uitloggen"}
           </button>
@@ -220,208 +440,116 @@ export function DashboardClient({ userId, userEmail }: DashboardClientProps) {
         </div>
       )}
 
-      <main className="max-w-4xl mx-auto space-y-8">
-
-        {/* Voortgangsoverzicht */}
-        <div className="grid gap-6 md:grid-cols-2">
-
-          {/* Hoofdstuk 1 */}
-          <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
+      <main className="max-w-4xl mx-auto space-y-6">
+        {/* Voortgangsbalk & Volgende Stap */}
+        <section className="bg-[var(--section-bg)] p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider">
-                  Hoofdstuk 1 • Het Denkwerk
-                </span>
-                {h1Status === "completed" ? (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30 flex items-center gap-1 shrink-0">
-                    <CheckCircle2 className="w-3 h-3" /> Voltooid
-                  </span>
-                ) : h1Status === "in_progress" ? (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold border border-amber-500/30 shrink-0">
-                    In uitvoering ⏳
-                  </span>
-                ) : (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold border border-blue-500/30 shrink-0">
-                    Nog niet gestart
-                  </span>
-                )}
-              </div>
-              <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">Je idee, Persona &amp; Belofte</h2>
-              <p className="text-sm opacity-80 mb-6 leading-relaxed">
-                Maak je idee concreet, ontwerp je ideale klantpaspoort in de Persona Studio en formuleer je belofte.
-              </p>
+              <span className="text-[11px] font-black uppercase tracking-wider text-brand-accent block">
+                Jouw Voortgang
+              </span>
+              <h1 className="text-lg sm:text-xl font-black text-[var(--text)] mt-0.5">
+                {completedCount === chapters.length
+                  ? "Alle hoofdstukken zijn voltooid! Je basis staat."
+                  : completedCount === 0
+                    ? "Start met Hoofdstuk 1 en bouw stap voor stap je basis"
+                    : `${completedCount} van de ${chapters.length} hoofdstukken voltooid`}
+              </h1>
+              {nextChapter && (
+                <p className="text-xs opacity-75 mt-1">
+                  Volgende stap:{" "}
+                  <Link
+                    href={nextChapter.href}
+                    className="font-extrabold text-brand-accent hover:underline"
+                  >
+                    {nextChapter.eyebrow} ({nextChapter.title})
+                  </Link>
+                </p>
+              )}
             </div>
 
-            <Link
-              href="/h1"
-              className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-bold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all shadow-sm"
-            >
-              {h1Status === "completed"
-                ? "Open Hoofdstuk 1 (Bewerken) →"
-                : h1Status === "in_progress"
-                  ? "Verder met Hoofdstuk 1 →"
-                  : "Start Hoofdstuk 1 (Het Denkwerk) →"}
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={`text-sm font-black px-3.5 py-1.5 rounded-xl border ${
+                  completedCount === chapters.length
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                    : "bg-[var(--surface)] border-black/10 dark:border-white/15 text-[var(--text)]"
+                }`}
+              >
+                {progressPct}% klaar
+              </span>
+            </div>
           </div>
 
-          {/* Hoofdstuk 2 */}
-          {isH2Unlocked ? (
-            <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-md border-2 border-brand-soft relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[var(--brand-primary-start)] animate-pulse" />
-                    Hoofdstuk 2 • De Basis
-                  </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft shrink-0">
-                    {h2Status === "completed" ? "Voltooid ✓" : h2Status === "in_progress" ? "In uitvoering ⏳" : "Klaar om te starten 🚀"}
-                  </span>
+          {/* Visuele voortgangsbalk */}
+          <div className="w-full h-2.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                completedCount === chapters.length
+                  ? "bg-emerald-500"
+                  : completedCount > 0
+                    ? "bg-emerald-500/85"
+                    : "bg-transparent"
+              }`}
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+
+          {/* 4 compacte mijlpaal-stappen */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {chapters.map((ch) => {
+              const done = ch.status === "completed";
+              const isNext = nextChapter?.id === ch.id;
+              const pillClasses = done
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                : isNext
+                  ? "bg-brand-soft border-brand-soft text-brand-accent"
+                  : "bg-[var(--surface)] border-black/10 dark:border-white/10 opacity-70";
+
+              return ch.unlocked ? (
+                <Link
+                  key={ch.id}
+                  href={ch.href}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-1.5 transition hover:opacity-100 ${pillClasses}`}
+                >
+                  <span className="truncate">{ch.shortLabel}</span>
+                  {done ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  ) : isNext ? (
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  ) : null}
+                </Link>
+              ) : (
+                <div
+                  key={ch.id}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-1.5 ${pillClasses}`}
+                >
+                  <span className="truncate">{ch.shortLabel}</span>
+                  <Lock className="w-3 h-3 shrink-0" />
                 </div>
-                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">De Naamtester &amp; KvK Gids</h2>
-                <p className="text-sm opacity-80 mb-6 leading-relaxed">
-                  Test je bedrijfsnaam in de 3-namen battle, ontdek je rechtsvorm, doorloop de KOR-wijzer en print je KvK-spiekbriefje.
-                </p>
-              </div>
+              );
+            })}
+          </div>
+        </section>
 
-              <Link
-                href="/h2"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-brand text-[var(--on-primary)] px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-105 transition-all uppercase tracking-wider"
-              >
-                {h2Status === "completed" ? "Open Hoofdstuk 2 (KvK Dossier) →" : "Start Hoofdstuk 2 (Naam & KvK) →"}
-              </Link>
-            </div>
-          ) : (
-            <div className="bg-[var(--section-bg)] opacity-80 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-bold opacity-70 uppercase tracking-wider flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" /> Hoofdstuk 2 • De Basis
-                  </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-80 font-bold border border-black/10 dark:border-white/10 shrink-0">
-                    Vergrendeld 🔒
-                  </span>
-                </div>
-                <h2 className="font-bold text-xl mb-1.5 text-[var(--text)]">De Naamtester &amp; KvK Gids</h2>
-                <p className="text-sm opacity-75 mb-6 leading-relaxed">
-                  Rond eerst Hoofdstuk 1 (je idee, persona en belofte) af om dit hoofdstuk en je KvK-voorbereiding te ontgrendelen.
-                </p>
-              </div>
-
-              <Link
-                href="/h1"
-                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-semibold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all"
-              >
-                Rond eerst Hoofdstuk 1 af om te ontgrendelen →
-              </Link>
-            </div>
-          )}
-
-          {/* Hoofdstuk 3 */}
-          {isH2Unlocked ? (
-            <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-md border-2 border-brand-soft relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[var(--brand-primary-start)] animate-pulse" />
-                    Hoofdstuk 3 • Visuele Identiteit
-                  </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft shrink-0">
-                    {h3Status === "completed" ? "Voltooid ✓" : h3Status === "in_progress" ? "In uitvoering ⏳" : "Klaar om te starten 🚀"}
-                  </span>
-                </div>
-                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">Logo, Huisstijl &amp; Schrijfstijl</h2>
-                <p className="text-sm opacity-80 mb-6 leading-relaxed">
-                  Stel je logo-eisen vast, kies kleuren en typografie, leg je tone of voice voor AI vast en bekijk je huisstijldocument.
-                </p>
-              </div>
-
-              <Link
-                href="/h3"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-brand text-[var(--on-primary)] px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-105 transition-all uppercase tracking-wider"
-              >
-                {h3Status === "completed" ? "Open Hoofdstuk 3 (Huisstijl) →" : "Start Hoofdstuk 3 (Logo & Stijl) →"}
-              </Link>
-            </div>
-          ) : (
-            <div className="bg-[var(--section-bg)] opacity-80 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-bold opacity-70 uppercase tracking-wider flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" /> Hoofdstuk 3 • Visuele Identiteit
-                  </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-80 font-bold border border-black/10 dark:border-white/10 shrink-0">
-                    Vergrendeld 🔒
-                  </span>
-                </div>
-                <h2 className="font-bold text-xl mb-1.5 text-[var(--text)]">Jouw LIJST, Logo &amp; Huisstijl</h2>
-                <p className="text-sm opacity-75 mb-6 leading-relaxed">
-                  Rond eerst Hoofdstuk 1 af om je visuele identiteit, logo-generator en kleurenpalet te ontgrendelen.
-                </p>
-              </div>
-
-              <Link
-                href="/h1"
-                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-semibold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all"
-              >
-                Rond eerst Hoofdstuk 1 af om te ontgrendelen →
-              </Link>
-            </div>
-          )}
-
-          {/* Hoofdstuk 5: Website & Sitemap */}
-          {isH2Unlocked ? (
-            <div className="bg-[var(--section-bg)] p-6 rounded-2xl shadow-md border-2 border-brand-soft relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-extrabold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[var(--brand-primary-start)] animate-pulse" />
-                    Hoofdstuk 5 • Website Ondersteuning
-                  </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-accent font-extrabold border border-brand-soft shrink-0">
-                    {h5Status === "completed" ? "Voltooid ✓" : h5Status === "in_progress" ? "In uitvoering ⏳" : "Klaar om te starten 🚀"}
-                  </span>
-                </div>
-                <h2 className="font-black text-xl mb-1.5 text-[var(--text)]">De Website Sitemap Maker</h2>
-                <p className="text-sm opacity-80 mb-6 leading-relaxed">
-                  Zet al je hoofdpagina&apos;s, subpagina&apos;s, doelen en knoppen overzichtelijk in een visuele boomstructuur en exporteer je paginaplan.
-                </p>
-              </div>
-
-              <Link
-                href="/h5"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-brand text-[var(--on-primary)] px-4 py-2.5 rounded-xl font-black text-xs shadow-md hover:brightness-105 transition-all uppercase tracking-wider"
-              >
-                {h5Status === "completed" ? "Open Hoofdstuk 5 (Sitemap) →" : "Start Hoofdstuk 5 (Sitemap Maker) →"}
-              </Link>
-            </div>
-          ) : (
-            <div className="bg-[var(--section-bg)] opacity-80 p-6 rounded-2xl shadow-sm border border-black/10 dark:border-white/10 relative overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-bold opacity-70 uppercase tracking-wider flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" /> Hoofdstuk 5 • Website Ondersteuning
-                  </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 opacity-80 font-bold border border-black/10 dark:border-white/10 shrink-0">
-                    Vergrendeld 🔒
-                  </span>
-                </div>
-                <h2 className="font-bold text-xl mb-1.5 text-[var(--text)]">De Website Sitemap Maker</h2>
-                <p className="text-sm opacity-75 mb-6 leading-relaxed">
-                  Rond eerst Hoofdstuk 1 af om je website-structuur, pagina&apos;s en subpagina&apos;s overzichtelijk uit te werken.
-                </p>
-              </div>
-
-              <Link
-                href="/h1"
-                className="inline-flex items-center justify-center gap-2 bg-[var(--surface)] border border-black/15 dark:border-white/15 px-4 py-2.5 rounded-xl font-semibold text-xs hover:border-[var(--brand-primary-start)] hover:text-brand-accent transition-all"
-              >
-                Rond eerst Hoofdstuk 1 af om te ontgrendelen →
-              </Link>
-            </div>
-          )}
-
+        {/* Hoofdstuk-kaarten (2x2) */}
+        <div className="grid gap-6 md:grid-cols-2">
+          {chapters.map((chapter) => (
+            <ChapterCard
+              key={chapter.id}
+              eyebrow={chapter.eyebrow}
+              title={chapter.title}
+              description={chapter.description}
+              lockedDescription={chapter.lockedDescription}
+              href={chapter.href}
+              status={chapter.status}
+              unlocked={chapter.unlocked}
+              startLabel={chapter.startLabel}
+              continueLabel={chapter.continueLabel}
+              completedLabel={chapter.completedLabel}
+            />
+          ))}
         </div>
-
       </main>
     </div>
   );

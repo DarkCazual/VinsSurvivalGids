@@ -44,6 +44,7 @@ import {
 interface SitemapMakerProps {
   data: H5Data;
   companyName: string;
+  logoUrl?: string;
   onChange: (updated: H5Data) => void;
 }
 
@@ -74,7 +75,7 @@ function getStatusDotClass(status: SitemapPageStatus): string {
   return "bg-slate-400 dark:bg-slate-500";
 }
 
-export function SitemapMaker({ data, companyName, onChange }: SitemapMakerProps) {
+export function SitemapMaker({ data, companyName, logoUrl, onChange }: SitemapMakerProps) {
   const pages = data.pages.length > 0 ? data.pages : SITEMAP_TEMPLATES[0].pages;
 
   const [selectedId, setSelectedId] = useState<string>(pages[0]?.id || "home");
@@ -640,9 +641,19 @@ export function SitemapMaker({ data, companyName, onChange }: SitemapMakerProps)
             {/* Website Navbar */}
             <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
               <div className="font-black text-sm tracking-tight text-[var(--text)] flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-gradient-brand text-[var(--on-primary)] flex items-center justify-center text-xs font-black">
-                  {displayBrand.slice(0, 2).toUpperCase()}
-                </span>
+                {logoUrl ? (
+                  <div className="w-7 h-7 rounded-lg bg-white border border-black/10 p-0.5 flex items-center justify-center shrink-0">
+                    <img
+                      src={logoUrl}
+                      alt={displayBrand}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <span className="w-7 h-7 rounded-lg bg-gradient-brand text-[var(--on-primary)] flex items-center justify-center text-xs font-black">
+                    {displayBrand.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
                 <span>{displayBrand}</span>
               </div>
 

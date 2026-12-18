@@ -54,6 +54,56 @@ function loadGoogleFont(fontName?: string) {
   document.head.appendChild(link);
 }
 
+const DEFAULT_FAVICON_HREF = "/icon.svg";
+
+/**
+ * Werkt het browsertabblad-icoon (favicon) live bij naar het geüploade logo van de gebruiker,
+ * of herstelt het standaard Vin's Survival Gids icoon.
+ */
+export function applyFaviconToDocument(iconUrl: string | null) {
+  if (typeof document === "undefined") return;
+
+  const existingLinks = Array.from(
+    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"]')
+  );
+
+  if (!iconUrl) {
+    const managed = document.getElementById("vsg-dynamic-favicon");
+    if (managed) managed.remove();
+
+    for (const link of existingLinks) {
+      const original = link.getAttribute("data-vsg-default-href");
+      if (original) {
+        link.href = original;
+      }
+    }
+    return;
+  }
+
+  const mimeType = iconUrl.startsWith("data:image/svg+xml")
+    ? "image/svg+xml"
+    : "image/png";
+
+  for (const link of existingLinks) {
+    if (link.id === "vsg-dynamic-favicon") continue;
+    if (!link.getAttribute("data-vsg-default-href")) {
+      link.setAttribute("data-vsg-default-href", link.getAttribute("href") || DEFAULT_FAVICON_HREF);
+    }
+    link.href = iconUrl;
+    link.type = mimeType;
+  }
+
+  let managed = document.getElementById("vsg-dynamic-favicon") as HTMLLinkElement | null;
+  if (!managed) {
+    managed = document.createElement("link");
+    managed.id = "vsg-dynamic-favicon";
+    managed.rel = "icon";
+    document.head.appendChild(managed);
+  }
+  managed.type = mimeType;
+  managed.href = iconUrl;
+}
+
 export function clearBrandThemeFromRoot(root: HTMLElement, restoreTheme?: string) {
   for (const prop of BRAND_CSS_PROPS) {
     root.style.removeProperty(prop);
@@ -211,6 +261,7 @@ export function BrandThemeSync() {
 
     const resetToDefault = () => {
       clearBrandThemeFromRoot(root, resolvedTheme);
+      applyFaviconToDocument(null);
       document.title = "Vin's Survival Gids";
     };
 
@@ -233,6 +284,11 @@ export function BrandThemeSync() {
 
         let activeH3: {
           companyName?: string;
+          logo?: {
+            uploadedLogoUrl?: string;
+            selectedLogoUrl?: string;
+            faviconDataUrl?: string;
+          };
           colors?: { primary?: string; accent?: string; dark?: string; light?: string };
           typography?: { headingFont?: string; bodyFont?: string };
         } | null = null;
@@ -247,6 +303,13 @@ export function BrandThemeSync() {
 
         const stylePref = localStorage.getItem(`vsg_custom_style_active_${activeUserId}`);
         const isStyleActive = stylePref === "true";
+        const isStyleExplicitlyOff = stylePref === "false";
+        const uploadedLogo = activeH3?.logo?.uploadedLogoUrl || "";
+        const faviconUrl =
+          activeH3?.logo?.faviconDataUrl ||
+          uploadedLogo ||
+          activeH3?.logo?.selectedLogoUrl ||
+          null;
 
         if (activeH3 && isStyleActive && activeH3.colors?.primary) {
           applyBrandPaletteToRoot(
@@ -260,11 +323,24 @@ export function BrandThemeSync() {
             activeH3.typography
           );
 
+          applyFaviconToDocument(faviconUrl);
+
           if (activeH3.companyName) {
             document.title = `${activeH3.companyName} • Vin's Survival Gids`;
           }
         } else {
-          resetToDefault();
+          clearBrandThemeFromRoot(root, resolvedTheme);
+
+          // Geüpload eigen logo direct als favicon tonen, tenzij gebruiker eigen stijl bewust uitzet
+          if (uploadedLogo && !isStyleExplicitlyOff) {
+            applyFaviconToDocument(faviconUrl);
+            if (activeH3?.companyName) {
+              document.title = `${activeH3.companyName} • Vin's Survival Gids`;
+            }
+          } else {
+            applyFaviconToDocument(null);
+            document.title = "Vin's Survival Gids";
+          }
         }
       } catch (e) {
         console.error("Fout in BrandThemeSync:", e);

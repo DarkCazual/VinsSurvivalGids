@@ -26,7 +26,9 @@ import {
   PenTool,
   SlidersHorizontal,
   X,
-  Info
+  Info,
+  ArrowRight,
+  LayoutDashboard
 } from "lucide-react";
 import { hexToRgb, hexToCmyk, getContrastRatio, getBestTextColor, getReadableBrandColor, getContrastGrade } from "@/lib/color/colorUtils";
 
@@ -37,6 +39,7 @@ interface HuisstijlDocumentProps {
   onToggleCustomStyle?: () => void;
   onNavigateTab: (tab: H3Tab) => void;
   onTriggerReveal?: () => void;
+  onCompleteChapter?: (destination: "/h5" | "/dashboard") => void;
 }
 
 export function HuisstijlDocument({ 
@@ -45,7 +48,8 @@ export function HuisstijlDocument({
   isCustomStyleActive,
   onToggleCustomStyle,
   onNavigateTab,
-  onTriggerReveal
+  onTriggerReveal,
+  onCompleteChapter
 }: HuisstijlDocumentProps) {
   const [copiedNote, setCopiedNote] = useState<string | null>(null);
   const [localCustomActive, setLocalCustomActive] = useState(() => {
@@ -89,7 +93,7 @@ export function HuisstijlDocument({
     inspiratie: "Apple (minimalisme), Patagonia (duurzaam & eerlijk), Tony's Chocolonely (gedurfd en opvallend)."
   });
 
-  // Haal H1 & H2 data op indien beschikbaar
+  // Haal H1 data op indien beschikbaar
   let h1Summary = {
     aanbod: "",
     doelgroep: "",
@@ -100,18 +104,34 @@ export function HuisstijlDocument({
     const rawH1 = localStorage.getItem(`vsg_h1_data_${userId}`);
     if (rawH1) {
       const parsedH1 = JSON.parse(rawH1);
+      const doelgroep = parsedH1.missie?.doelgroep || parsedH1.idee?.doelgroepKort || parsedH1.idee?.wie || "";
+      const resultaat = parsedH1.missie?.resultaat || "";
+      const angst = parsedH1.missie?.angst || parsedH1.idee?.probleem || "";
+      const oplossing = parsedH1.missie?.oplossing || parsedH1.idee?.aanbod || parsedH1.idee?.wat || "";
+      const generatedMissie =
+        doelgroep && resultaat
+          ? `Ik help ${doelgroep} om ${resultaat}${angst ? `, zonder ${angst}` : ""}${oplossing ? `, door middel van ${oplossing}` : ""}.`
+          : "";
       h1Summary = {
-        aanbod: parsedH1.idee?.wat || "",
-        doelgroep: parsedH1.idee?.wie || "",
-        probleem: parsedH1.idee?.probleem || "",
-        missie: parsedH1.waaromJij?.missieZin || parsedH1.idee?.eenZin || ""
+        aanbod: oplossing,
+        doelgroep: parsedH1.persona?.name
+          ? `${parsedH1.persona.name}${doelgroep ? ` (${doelgroep})` : ""}`
+          : doelgroep,
+        probleem: angst,
+        missie: parsedH1.waaromJij?.missieZin || parsedH1.idee?.eenZin || generatedMissie
       };
     }
   } catch (e) {}
 
   const companyName = data.companyName || "Mijn Onderneming";
-  const subtitle = data.logo.subtitle || "Koffie & Ambacht";
-  const oneLiner = h1Summary.missie || data.typography.headlineText || `Ik help ${h1Summary.doelgroep || "ondernemers"} met ${h1Summary.probleem || "hun visuele merkidentiteit"}.`;
+  const subtitle = data.logo.subtitle?.trim() || "";
+  const typographySubline = data.typography.sublineText?.trim() || subtitle;
+  const oneLiner =
+    h1Summary.missie ||
+    data.typography.headlineText?.trim() ||
+    (h1Summary.doelgroep && h1Summary.probleem
+      ? `Ik help ${h1Summary.doelgroep} bij ${h1Summary.probleem}.`
+      : `De visuele merkidentiteit van ${companyName}.`);
 
   const { primary, accent, dark, light } = data.colors;
   const primaryRgb = hexToRgb(primary);
@@ -149,8 +169,7 @@ export function HuisstijlDocument({
   const copyBriefing = () => {
     const text = `
 === BRIEFING VOOR DE ONTWERPER - ${companyName.toUpperCase()} ===
-Bedrijfsnaam: ${companyName}
-Ondertitel: ${subtitle}
+Bedrijfsnaam: ${companyName}${subtitle ? `\nOndertitel: ${subtitle}` : ""}
 Één-zin belofte: ${oneLiner}
 
 WEL-elementen: ${data.lijst.welTags.join(", ") || "Niet gespecificeerd"}
@@ -288,6 +307,56 @@ DE 5 GOUDEN VRAGEN:
         </div>
       </div>
 
+      {/* Snelle afrond-balk bovenaan (zodat je niet eerst helemaal omlaag hoeft te scrollen) */}
+      {onCompleteChapter && (
+        <div
+          className={`print:hidden p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            data.isCompleted
+              ? "bg-emerald-500/10 border-emerald-500/35"
+              : "bg-[var(--section-bg)] border-brand-soft"
+          }`}
+        >
+          <div className="flex items-center gap-2.5 text-xs text-[var(--text)]">
+            <CheckCircle2
+              className={`w-4 h-4 shrink-0 ${
+                data.isCompleted ? "text-emerald-600 dark:text-emerald-400" : "text-brand-accent"
+              }`}
+            />
+            <span>
+              {data.isCompleted ? (
+                <>
+                  <strong>Hoofdstuk 3 is voltooid.</strong> Je huisstijl staat veilig opgeslagen in je account.
+                </>
+              ) : (
+                <>
+                  <strong>Alles gecontroleerd?</strong> Sla Hoofdstuk 3 op als voltooid en ga door naar het volgende hoofdstuk.
+                </>
+              )}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onCompleteChapter("/dashboard")}
+              className="px-3.5 py-2 rounded-xl bg-[var(--surface)] border border-black/15 dark:border-white/15 hover:border-[var(--brand-primary-start)] text-xs font-bold text-[var(--text)] transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>{data.isCompleted ? "Dashboard" : "Opslaan & Dashboard"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onCompleteChapter("/h5")}
+              className="px-4 py-2 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black shadow-sm hover:brightness-105 transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>{data.isCompleted ? "Naar Hoofdstuk 5" : "Opslaan & naar Hoofdstuk 5"}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Download / Print Hint Box */}
       <div className="print:hidden p-3.5 rounded-xl bg-[var(--section-bg)] border border-brand-soft text-xs text-[var(--text)] flex items-center gap-2.5">
         <Info className="w-4 h-4 shrink-0 text-brand-accent" />
@@ -403,12 +472,14 @@ DE 5 GOUDEN VRAGEN:
             >
               {companyName}
             </h1>
-            <p 
-              className="text-sm font-semibold tracking-widest uppercase text-slate-600 mt-1"
-              style={{ fontFamily: data.typography.bodyFont, letterSpacing: "0.15em" }}
-            >
-              {subtitle}
-            </p>
+            {subtitle && (
+              <p 
+                className="text-sm font-semibold tracking-widest uppercase text-slate-600 mt-1"
+                style={{ fontFamily: data.typography.bodyFont, letterSpacing: "0.15em" }}
+              >
+                {subtitle}
+              </p>
+            )}
           </div>
 
           <div className="text-left sm:text-right text-xs text-slate-500 space-y-0.5">
@@ -453,16 +524,16 @@ DE 5 GOUDEN VRAGEN:
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs border-t border-slate-200">
               <div>
                 <strong className="text-slate-600 block">Doelgroep Persona:</strong>
-                <span className="text-slate-900 font-semibold">{h1Summary.doelgroep || "Ambitieuze starters rond de 30"}</span>
+                <span className="text-slate-900 font-semibold">{h1Summary.doelgroep || "Nog niet ingevuld in Hoofdstuk 1"}</span>
               </div>
               <div>
                 <strong className="text-slate-600 block">Belangrijkste Probleem:</strong>
-                <span className="text-slate-900 font-semibold">{h1Summary.probleem || "Blijven hangen in voorbereiding"}</span>
+                <span className="text-slate-900 font-semibold">{h1Summary.probleem || "Nog niet ingevuld in Hoofdstuk 1"}</span>
               </div>
               <div>
                 <strong className="text-slate-600 block">Sfeerwoorden LIJST:</strong>
                 <span className="text-slate-900 font-semibold">
-                  {data.lijst.sfeerWoorden.filter(Boolean).join(", ") || "Nuchter, stoer, ambachtelijk"}
+                  {data.lijst.sfeerWoorden.filter(Boolean).join(", ") || "Nog niet ingevuld in Stap 1"}
                 </span>
               </div>
             </div>
@@ -497,16 +568,16 @@ DE 5 GOUDEN VRAGEN:
                   Zwart-wit Versie (Fundament)
                 </span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-black text-white uppercase">
-                  {data.logo.selectedLogoType || "Combinatiemerk"}
+                  {data.logo.selectedLogoType || (data.logo.uploadedLogoUrl ? "Eigen Logo" : "Combinatiemerk")}
                 </span>
               </div>
 
               <div className="h-44 bg-white rounded-xl border border-slate-200 flex flex-col items-center justify-center p-4 text-center">
-                {data.logo.selectedLogoUrl ? (
+                {data.logo.uploadedLogoUrl || data.logo.selectedLogoUrl ? (
                   <img 
-                    src={data.logo.selectedLogoUrl} 
+                    src={data.logo.uploadedLogoUrl || data.logo.selectedLogoUrl} 
                     alt="Logo Zwart-wit" 
-                    className="max-h-32 object-contain"
+                    className={`max-h-32 object-contain ${data.logo.uploadedLogoUrl ? "grayscale contrast-125" : ""}`}
                   />
                 ) : (
                   <div className="space-y-2">
@@ -516,9 +587,11 @@ DE 5 GOUDEN VRAGEN:
                     <div className="font-extrabold text-base tracking-tight text-black">
                       {companyName}
                     </div>
-                    <div className="text-[10px] tracking-widest uppercase font-bold text-slate-600">
-                      {subtitle}
-                    </div>
+                    {subtitle && (
+                      <div className="text-[10px] tracking-widest uppercase font-bold text-slate-600">
+                        {subtitle}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -554,9 +627,9 @@ DE 5 GOUDEN VRAGEN:
                   printColorAdjust: "exact"
                 }}
               >
-                {data.colors.recoloredLogoUrl ? (
+                {data.logo.uploadedLogoUrl || data.colors.recoloredLogoUrl || data.logo.selectedLogoUrl ? (
                   <img 
-                    src={data.colors.recoloredLogoUrl} 
+                    src={data.logo.uploadedLogoUrl || data.colors.recoloredLogoUrl || data.logo.selectedLogoUrl} 
                     alt="Logo Gekleurd" 
                     className="max-h-32 object-contain"
                   />
@@ -579,12 +652,14 @@ DE 5 GOUDEN VRAGEN:
                     >
                       {companyName}
                     </div>
-                    <div 
-                      className="text-[10px] tracking-widest uppercase font-bold"
-                      style={{ color: readableAccentOnLight, fontFamily: data.typography.bodyFont }}
-                    >
-                      {subtitle}
-                    </div>
+                    {subtitle && (
+                      <div 
+                        className="text-[10px] tracking-widest uppercase font-bold"
+                        style={{ color: readableAccentOnLight, fontFamily: data.typography.bodyFont }}
+                      >
+                        {subtitle}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -766,7 +841,7 @@ DE 5 GOUDEN VRAGEN:
                 className="text-xs uppercase font-extrabold tracking-widest block opacity-90"
                 style={{ fontFamily: data.typography.bodyFont, letterSpacing: "0.15em" }}
               >
-                {companyName} • {subtitle}
+                {typographySubline ? `${companyName} • ${typographySubline}` : companyName}
               </span>
               <h3 
                 className="text-2xl sm:text-3xl font-extrabold leading-tight"
@@ -1172,6 +1247,65 @@ DE 5 GOUDEN VRAGEN:
         </footer>
 
       </div>
+
+      {/* AFRONDEN & DOOR NAAR VOLGENDE HOOFDSTUK (PRINT:HIDDEN) */}
+      {onCompleteChapter && (
+        <div
+          className={`print:hidden rounded-3xl p-6 sm:p-7 border-2 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
+            data.isCompleted
+              ? "bg-emerald-500/10 border-emerald-500/35"
+              : "bg-[var(--section-bg)] border-brand-soft"
+          }`}
+        >
+          <div className="flex items-start gap-3.5 max-w-xl">
+            <div
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                data.isCompleted
+                  ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                  : "bg-brand-soft text-brand-accent"
+              }`}
+            >
+              <CheckCircle2 className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-black text-[var(--text)]">
+                {data.isCompleted
+                  ? "Hoofdstuk 3 is voltooid!"
+                  : "Klaar met jouw huisstijl?"}
+              </h3>
+              <p className="text-xs sm:text-sm opacity-80 mt-0.5 leading-relaxed text-[var(--text)]">
+                {data.isCompleted
+                  ? "Jouw logo-keuze, kleurenpalet, lettertypes en schrijfstijl staan opgeslagen. Ga door naar Hoofdstuk 5 om je website-sitemap te bouwen."
+                  : "Sla Hoofdstuk 3 officieel op als voltooid en ga direct door naar Hoofdstuk 5 (Website Sitemap) of terug naar je dashboard."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onCompleteChapter("/dashboard")}
+              className="px-4 py-3 rounded-xl bg-[var(--surface)] border border-black/15 dark:border-white/15 hover:border-[var(--brand-primary-start)] text-xs font-extrabold text-[var(--text)] transition flex items-center gap-2 cursor-pointer"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              <span>{data.isCompleted ? "Terug naar Dashboard" : "Opslaan & naar Dashboard"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onCompleteChapter("/h5")}
+              className="px-5 py-3 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black uppercase tracking-wider shadow-md hover:brightness-105 transition flex items-center gap-2 cursor-pointer"
+            >
+              <span>
+                {data.isCompleted
+                  ? "Door naar Hoofdstuk 5 (Sitemap)"
+                  : "Opslaan & door naar Hoofdstuk 5"}
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
     </div>
   );

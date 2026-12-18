@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PersonaKompas } from "@/components/h2/PersonaKompas";
 import { LogoLijst } from "@/components/h3/LogoLijst";
@@ -51,6 +52,7 @@ interface H3ClientProps {
 }
 
 export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<H3Tab>(initialTab);
   const [h3Data, setH3Data] = useState<H3Data>(DEFAULT_H3_DATA);
   const [savedStatus, setSavedStatus] = useState<string | null>(null);
@@ -105,20 +107,21 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
     });
   }, [userId, initialTab]);
 
-  // Zodra tab "huisstijl" voor het eerst geopend wordt, activeer automatisch de nieuwe huisstijlkleuren
-  useEffect(() => {
-    if (activeTab === "huisstijl" && h3Data.colors.primary && !hasAutoActivatedRef.current) {
+  // Navigeer naar een tabblad; activeer bij eerste bezoek aan "huisstijl" automatisch de nieuwe huisstijlkleuren
+  const navigateToTab = (tab: H3Tab) => {
+    setActiveTab(tab);
+    if (tab === "huisstijl" && h3Data.colors.primary && !hasAutoActivatedRef.current) {
       hasAutoActivatedRef.current = true;
-      const pref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
-      if (pref !== "false") {
-        setUseCustomStyle(true);
-        try {
+      try {
+        const pref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
+        if (pref !== "false") {
+          setUseCustomStyle(true);
           localStorage.setItem(`vsg_custom_style_active_${userId}`, "true");
           window.dispatchEvent(new Event("vsg_brand_style_changed"));
-        } catch (e) { }
-      }
+        }
+      } catch { }
     }
-  }, [activeTab, h3Data.colors.primary, userId]);
+  };
 
   // Synchroniseer state met localStorage en trigger BrandThemeSync
   useEffect(() => {
@@ -173,6 +176,9 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
       const next = { ...prev, logo: updatedLogo, updatedAt: new Date().toISOString() };
       try {
         localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(next));
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("vsg_brand_style_changed"));
+        }
       } catch { }
       void saveProgressToServer({ h3: next });
       return next;
@@ -227,9 +233,10 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
   };
 
   // Automatische check of alle stappen klaar zijn voor het onthulmoment
+  const activeUploadedLogo = h3Data.logo.uploadedLogoUrl || h3Data.logo.selectedLogoUrl || "";
   const isCoreReady = Boolean(
     h3Data.companyName &&
-    h3Data.logo.selectedLogoType &&
+    (h3Data.logo.selectedLogoType || activeUploadedLogo) &&
     h3Data.colors.isConfirmed &&
     h3Data.typography.isConfirmed
   );
@@ -243,9 +250,9 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
     },
     {
       id: "generator",
-      label: "2. Logo Generator",
+      label: "2. Logo & Upload",
       icon: <Layers className="w-4 h-4" />,
-      isReady: Boolean(h3Data.logo.selectedLogoType)
+      isReady: Boolean(h3Data.logo.selectedLogoType || activeUploadedLogo)
     },
     {
       id: "kleuren",
@@ -282,12 +289,28 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
   const handleRevealClose = () => {
     setShowRevealModal(false);
     setH3Data(prev => {
-      const next = { ...prev, isRevealed: true };
+      const next = { ...prev, isRevealed: true, updatedAt: new Date().toISOString() };
       try {
         localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(next));
       } catch (e) { }
+      void saveProgressToServer({ h3: next });
       return next;
     });
+  };
+
+  const handleCompleteChapter = (destination: "/h5" | "/dashboard") => {
+    const updated: H3Data = {
+      ...h3Data,
+      isCompleted: true,
+      isRevealed: true,
+      updatedAt: new Date().toISOString(),
+    };
+    setH3Data(updated);
+    try {
+      localStorage.setItem(`vsg_h3_data_${userId}`, JSON.stringify(updated));
+    } catch { }
+    void saveProgressToServer({ h3: updated, customStyleActive: useCustomStyle });
+    router.push(destination);
   };
 
   const handleRevealViewDocument = () => {
@@ -326,6 +349,15 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
               <span className="hidden sm:inline">Dashboard</span>
             </Link>
             <div className="h-4 w-px bg-black/10 dark:bg-white/10" />
+            {activeUploadedLogo && (
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-black/10 dark:border-white/15 p-1 flex items-center justify-center shrink-0">
+                <img
+                  src={activeUploadedLogo}
+                  alt={h3Data.companyName || "Logo"}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            )}
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-brand-accent block">
                 Hoofdstuk 3
@@ -396,7 +428,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => navigateToTab(tab.id)}
                   className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 relative cursor-pointer ${isActive
                       ? "bg-gradient-brand text-[var(--on-primary)] shadow-md font-black"
                       : "hover:bg-black/5 dark:hover:bg-white/10 opacity-80 hover:opacity-100"
@@ -442,7 +474,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
             data={h3Data.colors}
             companyName={h3Data.companyName}
             selectedLogoType={h3Data.logo.selectedLogoType}
-            logoUrl={h3Data.logo.selectedLogoUrl}
+            logoUrl={activeUploadedLogo}
             onChange={updateColors}
             onNext={() => setActiveTab("typografie")}
             onBack={() => setActiveTab("generator")}
@@ -488,7 +520,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
               if (isCoreReady && !h3Data.isRevealed) {
                 setShowRevealModal(true);
               }
-              setActiveTab("huisstijl");
+              navigateToTab("huisstijl");
             }}
             onBack={() => setActiveTab("beeld")}
           />
@@ -503,6 +535,7 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
             onToggleCustomStyle={toggleCustomStyle}
             onNavigateTab={(tab) => setActiveTab(tab)}
             onTriggerReveal={() => setShowRevealModal(true)}
+            onCompleteChapter={handleCompleteChapter}
           />
         )}
 

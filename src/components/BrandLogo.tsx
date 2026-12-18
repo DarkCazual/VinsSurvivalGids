@@ -31,18 +31,33 @@ export function BrandLogo({ title = "Vin's Survival Gids", userId }: BrandLogoPr
           return;
         }
 
-        let h3Data: any = null;
+        let h3Data: {
+          companyName?: string;
+          logo?: { uploadedLogoUrl?: string; selectedLogoUrl?: string };
+          colors?: { recoloredLogoUrl?: string | null };
+        } | null = null;
         const raw = localStorage.getItem(`vsg_h3_data_${userId}`);
         if (raw) {
           h3Data = JSON.parse(raw);
         }
         const stylePref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
         const isActive = stylePref === "true";
+        const isExplicitlyOff = stylePref === "false";
+        const uploadedLogo = h3Data?.logo?.uploadedLogoUrl || "";
+        const resolvedLogo =
+          uploadedLogo ||
+          h3Data?.colors?.recoloredLogoUrl ||
+          h3Data?.logo?.selectedLogoUrl ||
+          null;
 
-        if (h3Data && isActive && (h3Data.companyName || h3Data.logo?.selectedLogoUrl)) {
+        if (
+          h3Data &&
+          ((isActive && (h3Data.companyName || resolvedLogo)) ||
+            (Boolean(uploadedLogo) && !isExplicitlyOff))
+        ) {
           setCustomBrand({
             companyName: h3Data.companyName || "",
-            logoUrl: h3Data.colors?.recoloredLogoUrl || h3Data.logo?.selectedLogoUrl || null,
+            logoUrl: resolvedLogo,
             isCustomActive: true,
           });
           return;

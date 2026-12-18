@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NaamTester } from "@/components/h2/NaamTester";
 import { RechtsvormKeuzehulp } from "@/components/h2/RechtsvormKeuzehulp";
@@ -11,19 +12,17 @@ import { KvkDossier } from "@/components/h2/KvkDossier";
 import { PersonaKompas } from "@/components/h2/PersonaKompas";
 import { H2Data, DEFAULT_H2_DATA, NameOption, LegalForm, KorChoice } from "@/components/h2/types";
 import { fetchAndHydrateProgress, saveProgressToServer } from "@/lib/progressClient";
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Save, 
-  Sparkles, 
-  Crown, 
-  CheckCircle2, 
-  Scale, 
-  Percent, 
-  FileText, 
-  FileCheck, 
-  Swords, 
-  ShieldCheck 
+import {
+  ArrowLeft,
+  ArrowRight,
+  Save,
+  Crown,
+  CheckCircle2,
+  Scale,
+  Percent,
+  FileText,
+  FileCheck,
+  Swords,
 } from "lucide-react";
 
 interface H2ClientProps {
@@ -32,6 +31,7 @@ interface H2ClientProps {
 }
 
 export function H2Client({ userId, userEmail }: H2ClientProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<"naamtester" | "rechtsvorm" | "kor" | "activiteiten" | "dossier">("naamtester");
   const [h2Data, setH2Data] = useState<H2Data>(DEFAULT_H2_DATA);
   const [savedStatus, setSavedStatus] = useState<string | null>(null);
@@ -326,10 +326,38 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
           )}
 
           {activeTab === "dossier" && (
-            <KvkDossier
-              data={h2Data}
-              onUpdateChecklist={updateChecklistItem}
-            />
+            <div className="space-y-6">
+              {(h2Data.isCompleted ||
+                (Boolean(h2Data.winningName?.trim()) &&
+                  Boolean(
+                    h2Data.checklist?.idProofReady ||
+                      h2Data.checklist?.appointmentBooked
+                  ))) && (
+                <div className="print:hidden rounded-2xl bg-emerald-500/15 border border-emerald-500/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-sm font-black text-emerald-900 dark:text-emerald-200">
+                        Hoofdstuk 2 is voltooid!
+                      </div>
+                      <p className="text-xs text-emerald-800/90 dark:text-emerald-200/80 mt-0.5">
+                        Je bedrijfsnaam, keuzes en KvK-spiekbriefje staan opgeslagen. Je kunt door naar Hoofdstuk 3 op je dashboard.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/dashboard"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-500 transition shrink-0 text-center"
+                  >
+                    Naar Dashboard →
+                  </Link>
+                </div>
+              )}
+              <KvkDossier
+                data={h2Data}
+                onUpdateChecklist={updateChecklistItem}
+              />
+            </div>
           )}
         </div>
 
@@ -371,13 +399,32 @@ export function H2Client({ userId, userEmail }: H2ClientProps) {
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
-              <Link
-                href="/dashboard"
-                className="flex-1 sm:flex-initial py-2.5 px-6 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl hover:brightness-110 transition"
+              <button
+                type="button"
+                onClick={() => {
+                  const updated: H2Data = {
+                    ...h2Data,
+                    isCompleted: true,
+                    updatedAt: new Date().toISOString(),
+                  };
+                  setH2Data(updated);
+                  try {
+                    localStorage.setItem(`vsg_h2_data_${userId}`, JSON.stringify(updated));
+                    if (updated.winningName) {
+                      localStorage.setItem(`vsg_brand_name_${userId}`, updated.winningName);
+                    }
+                  } catch {}
+                  void saveProgressToServer({
+                    h2: updated,
+                    ...(updated.winningName ? { brandName: updated.winningName } : {}),
+                  });
+                  router.push("/dashboard");
+                }}
+                className="flex-1 sm:flex-initial py-2.5 px-6 rounded-xl bg-gradient-brand text-[var(--on-primary)] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl hover:brightness-105 transition cursor-pointer"
               >
-                <span>Klaar met Hoofdstuk 2! Terug naar Dashboard</span>
-                <Sparkles className="w-4 h-4 fill-black" />
-              </Link>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Hoofdstuk 2 afronden &amp; naar Dashboard</span>
+              </button>
             )}
           </div>
         </div>

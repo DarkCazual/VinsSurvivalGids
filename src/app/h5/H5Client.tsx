@@ -17,6 +17,7 @@ interface H5ClientProps {
 export function H5Client({ userId, userEmail }: H5ClientProps) {
   const [h5Data, setH5Data] = useState<H5Data>(DEFAULT_H5_DATA);
   const [companyName, setCompanyName] = useState<string>("");
+  const [logoUrl, setLogoUrl] = useState<string>("");
   const [hasCustomPalette, setHasCustomPalette] = useState<boolean>(false);
   const [useCustomStyle, setUseCustomStyle] = useState<boolean>(false);
   const [savedStatus, setSavedStatus] = useState<string | null>(null);
@@ -29,12 +30,15 @@ export function H5Client({ userId, userEmail }: H5ClientProps) {
         const storedBrandName = localStorage.getItem(`vsg_brand_name_${userId}`) || "";
         const h3Raw = localStorage.getItem(`vsg_h3_data_${userId}`);
         let h3Company = storedBrandName;
+        let h3Logo = "";
         if (h3Raw) {
           const h3Parsed = JSON.parse(h3Raw);
           if (h3Parsed.companyName) h3Company = h3Parsed.companyName;
+          h3Logo = h3Parsed.logo?.uploadedLogoUrl || h3Parsed.logo?.selectedLogoUrl || "";
           setHasCustomPalette(Boolean(h3Parsed.colors?.isConfirmed));
         }
         setCompanyName(h3Company);
+        setLogoUrl(h3Logo);
 
         const pref = localStorage.getItem(`vsg_custom_style_active_${userId}`);
         setUseCustomStyle(pref === "true");
@@ -115,6 +119,15 @@ export function H5Client({ userId, userEmail }: H5ClientProps) {
               <span className="hidden sm:inline">Dashboard</span>
             </Link>
             <div className="h-4 w-px bg-black/10 dark:bg-white/10" />
+            {logoUrl && (
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-black/10 dark:border-white/15 p-1 flex items-center justify-center shrink-0">
+                <img
+                  src={logoUrl}
+                  alt={companyName || "Logo"}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            )}
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-brand-accent block">
                 Hoofdstuk 5 • Website Ondersteuning
@@ -176,6 +189,7 @@ export function H5Client({ userId, userEmail }: H5ClientProps) {
         <SitemapMaker
           data={h5Data}
           companyName={companyName}
+          logoUrl={logoUrl}
           onChange={handleChange}
         />
       </main>

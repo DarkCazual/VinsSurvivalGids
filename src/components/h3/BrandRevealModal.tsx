@@ -21,9 +21,9 @@ export function BrandRevealModal({
   if (!isOpen) return null;
 
   const companyName = data.companyName || "Jouw Bedrijf";
-  const subtitle = data.logo.subtitle || "Koffie & Ambacht";
+  const subtitle = data.logo.subtitle?.trim() || "";
   const { primary, accent, dark, light } = data.colors;
-  const logoUrl = data.colors.recoloredLogoUrl || data.logo.selectedLogoUrl;
+  const logoUrl = data.logo.uploadedLogoUrl || data.colors.recoloredLogoUrl || data.logo.selectedLogoUrl;
 
   // Achtergrond van het onthulmoment = Hoofdkleur; hoofdknop = egaal in de Steunkleur
   const modalBg = primary;
@@ -145,17 +145,19 @@ export function BrandRevealModal({
               </h3>
 
               {/* Ondertitel in gekozen Sans-serif met letter-spacing */}
-              <p
-                className="text-xs uppercase font-bold tracking-widest"
-                style={{
-                  fontFamily: data.typography.bodyFont,
-                  letterSpacing: "0.15em",
-                  color: textOnLight,
-                  opacity: 0.8,
-                }}
-              >
-                {subtitle}
-              </p>
+              {subtitle && (
+                <p
+                  className="text-xs uppercase font-bold tracking-widest"
+                  style={{
+                    fontFamily: data.typography.bodyFont,
+                    letterSpacing: "0.15em",
+                    color: textOnLight,
+                    opacity: 0.8,
+                  }}
+                >
+                  {subtitle}
+                </p>
+              )}
             </div>
           </div>
 

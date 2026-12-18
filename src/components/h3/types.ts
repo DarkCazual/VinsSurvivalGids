@@ -30,6 +30,9 @@ export interface LogoGeneratorData {
   selectedLogoUrl: string;
   selectedLogoPrompt: string;
   savedLogos: Partial<Record<LogoType, string>>;
+  uploadedLogoUrl?: string;
+  uploadedLogoName?: string;
+  faviconDataUrl?: string;
 }
 
 export interface ColorPaletteData {

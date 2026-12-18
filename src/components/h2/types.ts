@@ -42,6 +42,7 @@ export interface H2Data {
     korDecided: boolean;
     appointmentBooked: boolean;
   };
+  isCompleted?: boolean;
   updatedAt?: string;
 }
 
