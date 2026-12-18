@@ -72,7 +72,12 @@ export function NaamTester({
     },
   };
 
-  const checklistItems: { key: keyof NameChecklist; label: string; icon: any; tip: string }[] = [
+  const checklistItems: {
+    key: keyof NameChecklist;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    tip: string;
+  }[] = [
     {
       key: "hardopGezegd",
       label: "Hardop gezegd: 'Goedemiddag, met [Naam]'",
@@ -129,24 +134,24 @@ export function NaamTester({
               De Grote Bedrijfsnaam Battle
             </h2>
             <p className="text-sm opacity-80 leading-relaxed">
-              In het boek adviseert Vincent om altijd **minimaal 3 serieuze namen** tegen elkaar af te wegen. 
+              In het boek adviseert Vincent om altijd <strong>minimaal 3 serieuze namen</strong> tegen elkaar af te wegen. 
               Kies niet op onderbuikgevoel alleen: test de vindbaarheid, zeg de naam hardop en controleer de KvK.
             </p>
           </div>
 
           <button
             onClick={() => setShowRebrandtStory(!showRebrandtStory)}
-            className="self-start md:self-auto text-xs px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 font-bold hover:bg-amber-500/20 transition flex items-center gap-2 shrink-0 shadow-sm"
+            className="self-start md:self-auto text-xs px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 font-bold hover:bg-amber-500/25 transition flex items-center gap-2 shrink-0 shadow-sm cursor-pointer"
           >
             <AlertTriangle className="w-4 h-4" />
-            {showRebrandtStory ? "Sluit 'Rebrandt' valkuil" : "Lees de 'Rebrandt' valkuil ⚠️"}
+            {showRebrandtStory ? "Sluit 'Rebrandt' valkuil" : "Lees de 'Rebrandt' valkuil"}
           </button>
         </div>
 
         {/* Uitklapbaar Kennisblok: De Rebrandt Anekdote */}
         {showRebrandtStory && (
-          <div className="mt-5 p-4 sm:p-5 rounded-xl bg-black/40 border border-amber-500/30 text-xs leading-relaxed space-y-2 animate-in fade-in slide-in-from-top-2">
-            <div className="font-extrabold text-amber-400 flex items-center gap-2 text-sm">
+          <div className="mt-5 p-4 sm:p-5 rounded-xl bg-[var(--surface)] border border-amber-500/40 text-xs text-[var(--text)] leading-relaxed space-y-2 animate-in fade-in slide-in-from-top-2">
+            <div className="font-extrabold text-amber-700 dark:text-amber-400 flex items-center gap-2 text-sm">
               <AlertTriangle className="w-4 h-4" /> De Rebrandt-valkuil uit het boek:
             </div>
             <p className="opacity-90">
@@ -173,37 +178,37 @@ export function NaamTester({
           return (
             <div
               key={item.id}
-              className={`relative flex flex-col justify-between rounded-2xl p-5 sm:p-6 transition-all duration-300 ${
-                isWinner 
-                  ? "bg-gradient-to-b from-[#2a1b0b] to-[#160c05] border-2 border-[var(--brand-primary-start)] shadow-2xl scale-[1.01] ring-2 ring-[#dfb25a]/30" 
-                  : "bg-[var(--section-bg)] border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 shadow-sm"
+              className={`relative flex flex-col justify-between rounded-2xl p-5 sm:p-6 transition-all duration-300 bg-[var(--section-bg)] text-[var(--text)] ${
+                isWinner
+                  ? "border-2 border-[var(--brand-primary-start)] shadow-xl scale-[1.01] ring-4 ring-[var(--brand-primary-start)]/25"
+                  : "border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 shadow-sm"
               }`}
             >
               {/* Winner badge */}
               {isWinner && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#f7d57f] to-[#dfb25a] text-black text-[11px] font-black uppercase tracking-wider px-3.5 py-1 rounded-full shadow-lg flex items-center gap-1.5 z-20">
-                  <Crown className="w-3.5 h-3.5 fill-black" /> Gekozen Bedrijfsnaam
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-brand text-[var(--on-primary)] text-[11px] font-black uppercase tracking-wider px-3.5 py-1 rounded-full shadow-lg flex items-center gap-1.5 z-20 whitespace-nowrap">
+                  <Crown className="w-3.5 h-3.5 fill-current" /> Gekozen Bedrijfsnaam
                 </div>
               )}
 
               <div className="space-y-5">
                 
                 {/* Header van de kaart */}
-                <div className="flex justify-between items-center pb-3 border-b border-black/5 dark:border-white/10">
+                <div className="flex justify-between items-center pb-3 border-b border-black/10 dark:border-white/10">
                   <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-black/10 dark:bg-white/10 flex items-center justify-center font-mono font-bold text-xs">
+                    <span className="w-6 h-6 rounded-full bg-black/10 dark:bg-white/10 flex items-center justify-center font-mono font-bold text-xs text-[var(--text)]">
                       #{index + 1}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+                    <span className="text-xs font-bold uppercase tracking-wider opacity-75">
                       Optie {index + 1}
                     </span>
                   </div>
 
                   {/* Score badge */}
-                  <div className={`px-2.5 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 ${
-                    score >= 5 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" :
-                    score >= 3 ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" :
-                    "bg-white/10 text-white/60"
+                  <div className={`px-2.5 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 border ${
+                    score >= 5 ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35" :
+                    score >= 3 ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35" :
+                    "bg-black/10 dark:bg-white/10 text-[var(--text)] opacity-80 border-black/10 dark:border-white/15"
                   }`}>
                     <Trophy className="w-3 h-3" />
                     <span>{score}/6 punten</span>
@@ -361,8 +366,8 @@ export function NaamTester({
                           key={chk.key}
                           className={`flex items-start gap-2.5 p-2 rounded-lg text-xs cursor-pointer select-none transition border ${
                             isChecked
-                              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300 font-medium"
-                              : "bg-black/5 dark:bg-white/5 border-transparent hover:border-black/10 dark:hover:border-white/10 opacity-75"
+                              ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-950 dark:text-emerald-200 font-medium"
+                              : "bg-black/5 dark:bg-white/5 border-transparent hover:border-black/10 dark:hover:border-white/10 opacity-80"
                           }`}
                         >
                           <input
@@ -392,21 +397,21 @@ export function NaamTester({
               </div>
 
               {/* Onderste Actie: Kies als Winnaar */}
-              <div className="pt-5 mt-4 border-t border-black/5 dark:border-white/10">
+              <div className="pt-5 mt-4 border-t border-black/10 dark:border-white/10">
                 <button
                   type="button"
                   disabled={!hasName}
                   onClick={() => onSelectWinner(item.name)}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-md ${
+                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-md cursor-pointer ${
                     !hasName
                       ? "opacity-30 cursor-not-allowed bg-black/10 dark:bg-white/10"
                       : isWinner
-                      ? "bg-gradient-brand text-[var(--on-primary)] ring-2 ring-[#dfb25a]"
-                      : "bg-[var(--surface)] hover:bg-[#dfb25a] hover:text-black border border-black/15 dark:border-white/15"
+                      ? "bg-gradient-brand text-[var(--on-primary)] ring-2 ring-[var(--brand-primary-start)]/40"
+                      : "bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand-primary-start)] hover:text-brand-accent border border-black/15 dark:border-white/15"
                   }`}
                 >
-                  <Crown className={`w-4 h-4 ${isWinner ? "fill-black" : ""}`} />
-                  {isWinner ? "Dit is mijn winnende naam! 👑" : "Kies als officiële naam"}
+                  <Crown className={`w-4 h-4 ${isWinner ? "fill-current" : ""}`} />
+                  {isWinner ? "Dit is mijn winnende naam!" : "Kies als officiële naam"}
                 </button>
               </div>
 
@@ -418,45 +423,45 @@ export function NaamTester({
       {/* Uitleg Modal voor Naamtypes */}
       {selectedTypeModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[var(--section-bg)] border border-brand-soft max-w-lg w-full rounded-2xl p-6 space-y-4 shadow-2xl animate-in zoom-in-95">
-            <div className="flex justify-between items-center pb-2 border-b border-white/10">
+          <div className="bg-[var(--section-bg)] text-[var(--text)] border border-brand-soft max-w-lg w-full rounded-2xl p-6 space-y-4 shadow-2xl animate-in zoom-in-95">
+            <div className="flex justify-between items-center pb-2 border-b border-black/10 dark:border-white/10">
               <div className="flex items-center gap-2 text-base font-extrabold text-[var(--text)]">
                 <span className="text-xl">{nameTypesMeta[selectedTypeModal].icon}</span>
                 <span>{nameTypesMeta[selectedTypeModal].label}</span>
               </div>
               <button
                 onClick={() => setSelectedTypeModal(null)}
-                className="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold"
+                className="text-xs px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/20 font-bold cursor-pointer"
               >
                 Sluiten ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs leading-relaxed text-[var(--text)]/90">
+            <div className="space-y-3 text-xs leading-relaxed text-[var(--text)]">
               <div>
                 <strong className="text-brand-accent block mb-0.5">Wat is het?</strong>
-                <p>{nameTypesMeta[selectedTypeModal].short}</p>
+                <p className="opacity-90">{nameTypesMeta[selectedTypeModal].short}</p>
               </div>
 
               <div>
-                <strong className="text-emerald-400 block mb-0.5">Voordelen:</strong>
-                <p>{nameTypesMeta[selectedTypeModal].pros}</p>
+                <strong className="text-emerald-700 dark:text-emerald-400 block mb-0.5">Voordelen:</strong>
+                <p className="opacity-90">{nameTypesMeta[selectedTypeModal].pros}</p>
               </div>
 
               <div>
-                <strong className="text-rose-400 block mb-0.5">Valkuilen:</strong>
-                <p>{nameTypesMeta[selectedTypeModal].cons}</p>
+                <strong className="text-rose-700 dark:text-rose-400 block mb-0.5">Valkuilen:</strong>
+                <p className="opacity-90">{nameTypesMeta[selectedTypeModal].cons}</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-black/30 border border-white/5">
-                <strong className="text-amber-300 block mb-0.5">Voorbeelden uit het boek:</strong>
-                <p className="font-mono text-[11px] text-white/80">{nameTypesMeta[selectedTypeModal].example}</p>
+              <div className="p-3 rounded-xl bg-[var(--surface)] border border-black/10 dark:border-white/10">
+                <strong className="text-brand-accent block mb-0.5">Voorbeelden uit het boek:</strong>
+                <p className="font-mono text-[11px] opacity-85">{nameTypesMeta[selectedTypeModal].example}</p>
               </div>
             </div>
 
             <button
               onClick={() => setSelectedTypeModal(null)}
-              className="w-full py-2 rounded-xl bg-[#dfb25a] text-black font-bold text-xs"
+              className="w-full py-2.5 rounded-xl bg-gradient-brand text-[var(--on-primary)] font-black text-xs cursor-pointer"
             >
               Begrepen, terug naar de battle
             </button>

@@ -642,11 +642,11 @@ export function SitemapMaker({ data, companyName, logoUrl, onChange }: SitemapMa
             <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
               <div className="font-black text-sm tracking-tight text-[var(--text)] flex items-center gap-2">
                 {logoUrl ? (
-                  <div className="w-7 h-7 rounded-lg bg-white border border-black/10 p-0.5 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg overflow-hidden shadow-xs flex items-center justify-center shrink-0">
                     <img
                       src={logoUrl}
                       alt={displayBrand}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-contain rounded-lg"
                     />
                   </div>
                 ) : (

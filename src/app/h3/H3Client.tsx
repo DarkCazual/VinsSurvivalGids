@@ -350,11 +350,11 @@ export function H3Client({ userId, userEmail, initialTab = "lijst" }: H3ClientPr
             </Link>
             <div className="h-4 w-px bg-black/10 dark:bg-white/10" />
             {activeUploadedLogo && (
-              <div className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-black/10 dark:border-white/15 p-1 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl overflow-hidden shadow-xs flex items-center justify-center shrink-0">
                 <img
                   src={activeUploadedLogo}
                   alt={h3Data.companyName || "Logo"}
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain rounded-xl"
                 />
               </div>
             )}

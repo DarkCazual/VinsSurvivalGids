@@ -577,7 +577,7 @@ DE 5 GOUDEN VRAGEN:
                   <img 
                     src={data.logo.uploadedLogoUrl || data.logo.selectedLogoUrl} 
                     alt="Logo Zwart-wit" 
-                    className={`max-h-32 object-contain ${data.logo.uploadedLogoUrl ? "grayscale contrast-125" : ""}`}
+                    className={`max-h-32 rounded-xl object-contain ${data.logo.uploadedLogoUrl ? "grayscale contrast-125" : ""}`}
                   />
                 ) : (
                   <div className="space-y-2">
@@ -631,7 +631,7 @@ DE 5 GOUDEN VRAGEN:
                   <img 
                     src={data.logo.uploadedLogoUrl || data.colors.recoloredLogoUrl || data.logo.selectedLogoUrl} 
                     alt="Logo Gekleurd" 
-                    className="max-h-32 object-contain"
+                    className="max-h-32 rounded-xl object-contain"
                   />
                 ) : (
                   <div className="space-y-2">

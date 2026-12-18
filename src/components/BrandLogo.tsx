@@ -83,18 +83,26 @@ export function BrandLogo({ title = "Vin's Survival Gids", userId }: BrandLogoPr
   if (customBrand.isCustomActive && (customBrand.companyName || customBrand.logoUrl)) {
     return (
       <div className="flex items-center gap-3">
-        <div 
-          className="w-11 h-11 rounded-xl flex items-center justify-center p-1.5 shadow-lg border border-black/10 dark:border-white/10 shrink-0 overflow-hidden"
-          style={{ 
-            backgroundColor: "var(--surface)", 
-            borderColor: "var(--brand-primary-start)" 
-          }}
+        <div
+          className={`w-11 h-11 rounded-xl flex items-center justify-center shadow-md shrink-0 overflow-hidden ${
+            customBrand.logoUrl
+              ? ""
+              : "p-1.5 border border-black/10 dark:border-white/10"
+          }`}
+          style={
+            customBrand.logoUrl
+              ? undefined
+              : {
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--brand-primary-start)",
+                }
+          }
         >
           {customBrand.logoUrl ? (
-            <img 
-              src={customBrand.logoUrl} 
-              alt={customBrand.companyName || "Logo"} 
-              className="w-full h-full object-contain"
+            <img
+              src={customBrand.logoUrl}
+              alt={customBrand.companyName || "Logo"}
+              className="w-full h-full object-contain rounded-xl"
             />
           ) : (
             <div 

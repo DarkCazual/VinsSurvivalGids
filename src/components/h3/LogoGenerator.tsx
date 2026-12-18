@@ -298,7 +298,7 @@ export function LogoGenerator({
                 <img
                   src={uploadedLogoUrl}
                   alt={displayBrand}
-                  className={`max-h-20 max-w-full object-contain transition ${
+                  className={`max-h-20 max-w-full rounded-xl object-contain transition ${
                     isBw ? "grayscale contrast-125" : ""
                   }`}
                 />
@@ -314,7 +314,7 @@ export function LogoGenerator({
                 <img
                   src={uploadedLogoUrl}
                   alt={displayBrand}
-                  className={`max-h-20 max-w-full object-contain transition ${
+                  className={`max-h-20 max-w-full rounded-xl object-contain transition ${
                     isBw ? "grayscale contrast-125" : ""
                   }`}
                 />
@@ -334,7 +334,7 @@ export function LogoGenerator({
                   <img
                     src={faviconPreviewUrl}
                     alt="Favicon preview"
-                    className="w-4 h-4 object-contain shrink-0"
+                    className="w-4 h-4 rounded-[4px] object-contain shrink-0"
                   />
                   <span className="text-[11px] font-bold truncate max-w-[150px]">
                     {displayBrand}
@@ -342,12 +342,12 @@ export function LogoGenerator({
                 </div>
 
                 {/* Mini site-logo balk */}
-                <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[var(--section-bg)] border border-black/10 dark:border-white/10">
-                  <div className="w-7 h-7 rounded-lg bg-white border border-black/10 p-1 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[var(--section-bg)] border border-black/10 dark:border-white/10">
+                  <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
                     <img
                       src={uploadedLogoUrl}
                       alt="Site logo preview"
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-contain rounded-lg"
                     />
                   </div>
                   <div className="min-w-0">

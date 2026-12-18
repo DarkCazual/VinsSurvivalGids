@@ -55,19 +55,45 @@ function loadGoogleFont(fontName?: string) {
 }
 
 const DEFAULT_FAVICON_HREF = "/icon.svg";
+let faviconRequestCounter = 0;
 
-/**
- * Werkt het browsertabblad-icoon (favicon) live bij naar het geüploade logo van de gebruiker,
- * of herstelt het standaard Vin's Survival Gids icoon.
- */
-export function applyFaviconToDocument(iconUrl: string | null) {
-  if (typeof document === "undefined") return;
-
+function setFaviconLinks(href: string, mimeType: string) {
   const existingLinks = Array.from(
     document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"]')
   );
 
+  for (const link of existingLinks) {
+    if (link.id === "vsg-dynamic-favicon") continue;
+    if (!link.getAttribute("data-vsg-default-href")) {
+      link.setAttribute("data-vsg-default-href", link.getAttribute("href") || DEFAULT_FAVICON_HREF);
+    }
+    link.href = href;
+    link.type = mimeType;
+  }
+
+  let managed = document.getElementById("vsg-dynamic-favicon") as HTMLLinkElement | null;
+  if (!managed) {
+    managed = document.createElement("link");
+    managed.id = "vsg-dynamic-favicon";
+    managed.rel = "icon";
+    document.head.appendChild(managed);
+  }
+  managed.type = mimeType;
+  managed.href = href;
+}
+
+/**
+ * Werkt het browsertabblad-icoon (favicon) live bij naar het geüploade logo van de gebruiker
+ * met zacht afgeronde hoeken (vult het hele vierkant), of herstelt het standaard icoon.
+ */
+export function applyFaviconToDocument(iconUrl: string | null) {
+  if (typeof document === "undefined") return;
+  const reqId = ++faviconRequestCounter;
+
   if (!iconUrl) {
+    const existingLinks = Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"]')
+    );
     const managed = document.getElementById("vsg-dynamic-favicon");
     if (managed) managed.remove();
 
@@ -80,28 +106,61 @@ export function applyFaviconToDocument(iconUrl: string | null) {
     return;
   }
 
-  const mimeType = iconUrl.startsWith("data:image/svg+xml")
-    ? "image/svg+xml"
-    : "image/png";
+  if (iconUrl.startsWith("data:image/svg+xml")) {
+    setFaviconLinks(iconUrl, "image/svg+xml");
+    return;
+  }
 
-  for (const link of existingLinks) {
-    if (link.id === "vsg-dynamic-favicon") continue;
-    if (!link.getAttribute("data-vsg-default-href")) {
-      link.setAttribute("data-vsg-default-href", link.getAttribute("href") || DEFAULT_FAVICON_HREF);
+  // Zet rasterlogo direct om naar een 64x64 zacht afgerond, gevuld favicon-vierkant
+  const img = new Image();
+  img.onload = () => {
+    if (reqId !== faviconRequestCounter) return;
+    try {
+      const size = 64;
+      const r = 13;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        setFaviconLinks(iconUrl, "image/png");
+        return;
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.clip();
+
+      const w = img.naturalWidth || img.width || size;
+      const h = img.naturalHeight || img.height || size;
+      const ratio = w / h;
+      const scale =
+        ratio >= 0.82 && ratio <= 1.22
+          ? Math.max(size / w, size / h)
+          : Math.min(size / w, size / h);
+      const dw = w * scale;
+      const dh = h * scale;
+      ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+      setFaviconLinks(canvas.toDataURL("image/png"), "image/png");
+    } catch {
+      setFaviconLinks(iconUrl, "image/png");
     }
-    link.href = iconUrl;
-    link.type = mimeType;
-  }
-
-  let managed = document.getElementById("vsg-dynamic-favicon") as HTMLLinkElement | null;
-  if (!managed) {
-    managed = document.createElement("link");
-    managed.id = "vsg-dynamic-favicon";
-    managed.rel = "icon";
-    document.head.appendChild(managed);
-  }
-  managed.type = mimeType;
-  managed.href = iconUrl;
+  };
+  img.onerror = () => {
+    if (reqId !== faviconRequestCounter) return;
+    setFaviconLinks(iconUrl, "image/png");
+  };
+  img.src = iconUrl;
 }
 
 export function clearBrandThemeFromRoot(root: HTMLElement, restoreTheme?: string) {
@@ -306,8 +365,8 @@ export function BrandThemeSync() {
         const isStyleExplicitlyOff = stylePref === "false";
         const uploadedLogo = activeH3?.logo?.uploadedLogoUrl || "";
         const faviconUrl =
-          activeH3?.logo?.faviconDataUrl ||
           uploadedLogo ||
+          activeH3?.logo?.faviconDataUrl ||
           activeH3?.logo?.selectedLogoUrl ||
           null;
 

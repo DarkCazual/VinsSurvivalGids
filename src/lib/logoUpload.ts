@@ -73,7 +73,7 @@ function renderToDataUrls(img: HTMLImageElement): {
     }
   }
 
-  // 2. Scherpe vierkante 64x64 favicon (gecentreerd zonder uitrekken)
+  // 2. Scherpe vierkante 64x64 favicon met zacht afgeronde hoeken (vult het hele blok)
   const favCanvas = document.createElement("canvas");
   favCanvas.width = FAVICON_SIZE;
   favCanvas.height = FAVICON_SIZE;
@@ -84,9 +84,26 @@ function renderToDataUrls(img: HTMLImageElement): {
   favCtx.imageSmoothingEnabled = true;
   favCtx.imageSmoothingQuality = "high";
 
-  const pad = 4;
-  const innerMax = FAVICON_SIZE - pad * 2;
-  const favScale = Math.min(innerMax / naturalW, innerMax / naturalH);
+  // Zacht afgerond vierkant (radius ~20% van 64px)
+  const r = 13;
+  favCtx.beginPath();
+  favCtx.moveTo(r, 0);
+  favCtx.lineTo(FAVICON_SIZE - r, 0);
+  favCtx.quadraticCurveTo(FAVICON_SIZE, 0, FAVICON_SIZE, r);
+  favCtx.lineTo(FAVICON_SIZE, FAVICON_SIZE - r);
+  favCtx.quadraticCurveTo(FAVICON_SIZE, FAVICON_SIZE, FAVICON_SIZE - r, FAVICON_SIZE);
+  favCtx.lineTo(r, FAVICON_SIZE);
+  favCtx.quadraticCurveTo(0, FAVICON_SIZE, 0, FAVICON_SIZE - r);
+  favCtx.lineTo(0, r);
+  favCtx.quadraticCurveTo(0, 0, r, 0);
+  favCtx.closePath();
+  favCtx.clip();
+
+  const aspectRatio = naturalW / naturalH;
+  const isNearSquare = aspectRatio >= 0.82 && aspectRatio <= 1.22;
+  const favScale = isNearSquare
+    ? Math.max(FAVICON_SIZE / naturalW, FAVICON_SIZE / naturalH)
+    : Math.min(FAVICON_SIZE / naturalW, FAVICON_SIZE / naturalH);
   const drawW = Math.max(1, naturalW * favScale);
   const drawH = Math.max(1, naturalH * favScale);
   const dx = (FAVICON_SIZE - drawW) / 2;

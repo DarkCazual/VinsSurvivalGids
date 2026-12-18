@@ -120,7 +120,7 @@ export function BrandRevealModal({
                 <img
                   src={logoUrl}
                   alt={companyName}
-                  className="max-h-28 object-contain drop-shadow-md"
+                  className="max-h-28 rounded-2xl object-contain drop-shadow-md"
                 />
               ) : (
                 <div

@@ -1329,7 +1329,7 @@ export function KleurenPalet({
                       <img
                         src={logoUrl}
                         alt={brandDisplayName}
-                        className="w-6 h-6 rounded-md object-contain bg-white/90 p-0.5 shrink-0"
+                        className="w-7 h-7 rounded-lg object-contain shrink-0"
                       />
                     ) : (
                       <span
